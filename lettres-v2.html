@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les copains des lettres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pre:#EAF1FA; --carte:#FFFFFF; --encre:#22304A; --doux:#6B7A93;
+  --bleu:#4A6FD4; --soleil:#F4A93C; --vert:#3E9E6B; --orange:#E6A23C; --rouge:#D0574B;
+  --trait:#CFDCEC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --pre:#161F30; --carte:#1F2A3E; --encre:#EAF1FA; --doux:#9DAFC7; --trait:#35445C;
+  }
+}
+:root[data-theme="dark"]{
+  --pre:#161F30; --carte:#1F2A3E; --encre:#EAF1FA; --doux:#9DAFC7; --trait:#35445C;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;background:var(--pre);color:var(--encre);
+  font-family:"Andika","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;touch-action:manipulation}
+h1,h2,h3,button{font-family:"Baloo 2","Andika",system-ui,sans-serif}
+#app{max-width:1100px;margin:0 auto;padding:12px 16px 24px;min-height:100%;display:flex;flex-direction:column}
+
+.barre{display:flex;align-items:center;gap:10px;min-height:52px}
+.barre h2{margin:0;font-size:clamp(17px,3.2vw,25px);font-weight:600}
+.retour{border:0;background:var(--carte);color:var(--encre);border-radius:16px;padding:10px 15px;
+  font-size:17px;box-shadow:0 2px 0 var(--trait);cursor:pointer;font-family:inherit}
+.espace{flex:1}
+.compteur{font-size:15px;color:var(--doux);text-align:right;line-height:1.25}
+
+.accueil{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 0 20px}
+.titre{text-align:center}
+.titre h1{margin:0;font-size:clamp(26px,5.6vw,44px);font-weight:800;letter-spacing:-.5px}
+.titre p{margin:6px 0 0;color:var(--doux);font-size:clamp(14px,2.6vw,18px)}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+.tuile{border:0;text-align:left;cursor:pointer;background:var(--carte);color:var(--encre);
+  border-radius:26px;padding:20px;box-shadow:0 6px 0 var(--trait);display:flex;flex-direction:column;
+  gap:5px;min-height:142px;transition:transform .12s ease;font-family:inherit}
+.tuile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--trait)}
+.tuile.phare{background:var(--bleu);color:#fff;box-shadow:0 6px 0 #33509E;grid-column:1/-1;min-height:0;
+  flex-direction:row;align-items:center;gap:18px}
+.tuile.phare .txt{display:flex;flex-direction:column;gap:3px}
+.tuile.phare span{color:rgba(255,255,255,.85)}
+.tuile.phare svg{width:72px;height:72px;flex:none;background:#fff;border-radius:20px;padding:3px}
+.tuile .emoji{font-size:32px;line-height:1}
+.tuile b{font-size:21px;font-weight:600;font-family:"Baloo 2",sans-serif}
+.tuile span{color:var(--doux);font-size:15px;line-height:1.35}
+.lien-parent{margin:2px auto 0;border:0;background:transparent;color:var(--doux);font-size:15px;
+  text-decoration:underline;cursor:pointer;padding:10px;font-family:inherit}
+
+.scene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--carte);border-radius:28px;box-shadow:0 4px 0 var(--trait);margin:10px 0 12px;
+  padding:18px;min-height:44vh;overflow:hidden;text-align:center}
+.lettre-geante{font-size:min(32vh,180px);line-height:1;margin:0;user-select:none}
+.perso-boite{display:flex;flex-direction:column;align-items:center;gap:6px}
+svg.perso{width:min(28vh,170px);height:min(28vh,170px)}
+.perso-nom{font-family:"Baloo 2",sans-serif;font-size:clamp(19px,3.8vw,27px);margin:0}
+.perso-histoire{margin:2px 0 0;color:var(--doux);font-size:clamp(15px,2.5vw,18px);max-width:38ch;line-height:1.45}
+.perso-histoire b{color:var(--encre)}
+.dessin-enfant{width:min(22vh,150px);height:min(22vh,150px);object-fit:contain;border-radius:18px;
+  background:#fff;border:2px solid var(--trait)}
+
+.boutons{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.boutons.deux{grid-template-columns:repeat(2,1fr)}
+.boutons.une{grid-template-columns:1fr}
+.btn{border:0;border-radius:22px;padding:17px 10px;font-size:clamp(16px,2.5vw,20px);font-weight:600;
+  color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .1s ease;
+  line-height:1.2;font-family:"Baloo 2",sans-serif}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.vert{background:var(--vert)} .btn.orange{background:var(--orange)}
+.btn.rouge{background:var(--rouge)} .btn.bleu{background:var(--bleu)}
+.btn.clair{background:var(--carte);color:var(--encre);box-shadow:0 5px 0 var(--trait)}
+.btn small{display:block;font-weight:400;font-size:.72em;opacity:.9;margin-top:3px;font-family:"Andika",sans-serif}
+.rangee{margin-bottom:11px}
+
+.etapes{display:flex;gap:6px;margin:0 0 4px}
+.etapes i{flex:1;height:7px;border-radius:5px;background:var(--trait)}
+.etapes i.on{background:var(--bleu)}
+
+.dessin-zone{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+canvas{background:#fff;border-radius:20px;border:2px dashed var(--trait);touch-action:none;
+  width:min(100%,400px);height:auto;aspect-ratio:1;max-height:38vh}
+.pinceaux{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.pot{width:40px;height:40px;border-radius:50%;border:3px solid var(--carte);box-shadow:0 0 0 2px var(--trait);cursor:pointer;padding:0}
+.pot[aria-pressed="true"]{box-shadow:0 0 0 3px var(--encre)}
+.gomme{border:0;background:var(--carte);border-radius:16px;padding:9px 14px;font-size:15px;
+  box-shadow:0 2px 0 var(--trait);cursor:pointer;color:var(--encre);font-family:inherit}
+
+.onglets{display:flex;gap:10px}
+.onglet{border:0;background:var(--carte);color:var(--doux);border-radius:16px;padding:10px 18px;
+  font-size:17px;cursor:pointer;box-shadow:0 2px 0 var(--trait);font-family:"Baloo 2",sans-serif}
+.onglet[aria-pressed="true"]{background:var(--bleu);color:#fff}
+.rencontre{display:flex;align-items:center;gap:clamp(4px,2vw,16px);justify-content:center}
+.rencontre svg{width:min(16vh,105px);height:min(16vh,105px)}
+.plus{font-size:clamp(22px,4.5vw,38px);color:var(--doux)}
+.mot{font-size:min(19vh,104px);line-height:1.1;letter-spacing:2px;margin:10px 0 0}
+.mot .s1{color:var(--bleu)} .mot .s2{color:var(--soleil)} .mot .s3{color:var(--vert)}
+
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px;padding:4px 0 10px}
+.vignette{border:0;background:var(--carte);border-radius:22px;padding:10px 6px 12px;cursor:pointer;
+  box-shadow:0 4px 0 var(--trait);display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit}
+.vignette svg,.vignette img{width:70px;height:70px}
+.vignette img{object-fit:contain;border-radius:12px}
+.vignette b{font-family:"Baloo 2",sans-serif;font-size:14px;color:var(--encre);font-weight:600;text-align:center}
+.vignette.bloquee{opacity:.4;filter:grayscale(1)}
+.vignette.bloquee b{color:var(--doux)}
+.vignette.jour{box-shadow:0 4px 0 var(--bleu)}
+
+.parent{background:var(--carte);border-radius:24px;box-shadow:0 4px 0 var(--trait);padding:18px;margin-bottom:12px}
+.parent h3{margin:0 0 10px;font-size:20px;font-weight:600}
+.conseil{background:var(--pre);border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:16px;line-height:1.5}
+.ligne{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--trait)}
+.ligne:last-of-type{border-bottom:0}
+.ligne .l{font-size:29px;width:42px;text-align:center}
+.jauge{flex:1;height:12px;border-radius:8px;background:var(--pre);overflow:hidden}
+.jauge i{display:block;height:100%;border-radius:8px;background:var(--vert)}
+.ligne .n{font-size:13.5px;color:var(--doux);width:118px;text-align:right}
+.mini{border:0;background:transparent;color:var(--doux);text-decoration:underline;font-size:15px;
+  cursor:pointer;padding:10px 12px 0 0;font-family:inherit}
+.mini.rouge{color:var(--rouge)}
+.fin .gros{font-size:clamp(38px,8.5vw,70px);font-family:"Baloo 2",sans-serif;font-weight:800;margin:0}
+.fin p{color:var(--doux);font-size:18px;margin:6px 0 0}
+.etoiles{font-size:clamp(26px,6.5vw,44px);letter-spacing:6px;margin:8px 0 0}
+@media (max-width:430px){ .btn{padding:15px 6px;border-radius:18px} .boutons{gap:8px} }
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ PERSONNAGES ============ */
+const P={
+ a:{nom:"l'âne",son:"aaaa",histoire:"L'âne ouvre grand la bouche : « aaaa ! »",geste:"Ouvrir grand la bouche."},
+ i:{nom:"la souris",son:"iiii",histoire:"La souris couine tout doucement : « iiii ! » Le point, c'est sa tête.",geste:"Étirer les lèvres en souriant."},
+ o:{nom:"la bouche étonnée",son:"oooo",histoire:"La bouche fait un rond tout surpris : « ooooh ! »",geste:"Faire un rond avec les doigts devant la bouche."},
+ r:{nom:"le robinet",son:"rrrr",histoire:"Le robinet gargouille quand l'eau coule : « rrrr ! »",geste:"Tourner la main comme un robinet."},
+ s:{nom:"le serpent",son:"ssss",histoire:"Le serpent siffle dans l'herbe : « ssss ! »",geste:"Faire onduler la main."},
+ f:{nom:"la fumée",son:"ffff",histoire:"La fumée s'échappe de la cheminée : « ffff ! »",geste:"Souffler sur sa main."},
+ l:{nom:"le lama",son:"llll",histoire:"Le lama lève son long cou et chante : « lllla ! »",geste:"Étirer le cou vers le haut."},
+ v:{nom:"la voiture",son:"vvvv",histoire:"La voiture fait vrombir son moteur : « vvvv ! »",geste:"Tourner un volant."},
+ c:{nom:"le crocodile",son:"k ! k !",histoire:"Le crocodile claque des dents : « k ! k ! k ! »",geste:"Claquer les deux mains l'une contre l'autre."},
+ k:{nom:"le kangourou",son:"k ! k !",histoire:"Le kangourou saute très haut : « k ! k ! k ! »",geste:"Sauter sur place."},
+ x:{nom:"le xylophone",son:"kss",histoire:"Le xylophone fait « kss » quand on tape sur ses barres.",geste:"Taper deux fois dans les mains."},
+ m:{nom:"la montagne à miel",son:"mmmm",histoire:"L'ours grimpe les deux bosses de la montagne et goûte le miel : « mmmm, c'est bon ! »",geste:"Se frotter le ventre."},
+ u:{nom:"l'usine",son:"uuuu",histoire:"L'usine souffle par ses deux cheminées : « uuuu ! »",geste:"Avancer les lèvres bien en avant."},
+ "é":{nom:"l'étoile",son:"éééé",histoire:"L'étoile brille dans le ciel : « éééé ! » Son petit trait, c'est son rayon.",geste:"Ouvrir les mains comme une étoile."},
+ p:{nom:"la pompe",son:"p ! p !",histoire:"La pompe à vélo pousse l'air : « p ! p ! p ! »",geste:"Pousser les deux mains vers le bas."},
+ t:{nom:"le tambour",son:"t ! t !",histoire:"La baguette tape sur le tambour : « t ! t ! t ! »",geste:"Taper l'index sur la table."},
+ n:{nom:"la niche",son:"nnnn",histoire:"Dans sa niche, le chien grogne tout doucement : « nnnn ! »",geste:"Poser le doigt sur le nez qui vibre."},
+ d:{nom:"le dinosaure",son:"d ! d !",histoire:"Le dinosaure avance avec sa grosse bosse sur le dos : « d ! d ! »",geste:"Taper deux fois du pied."},
+ e:{nom:"l'escargot",son:"euh",histoire:"L'escargot tout enroulé se repose : « euh… »",geste:"Enrouler le doigt en spirale."},
+ b:{nom:"le ballon",son:"b ! b !",histoire:"Le ballon accroché à son bâton rebondit : « b ! b ! »",geste:"Faire rebondir un ballon imaginaire."},
+ g:{nom:"la grenouille",son:"g ! g !",histoire:"La grenouille saute dans la mare : « g ! g ! »",geste:"Plier les genoux et sauter."},
+ j:{nom:"le jongleur",son:"jjjj",histoire:"Le jongleur lance sa balle en l'air : « jjjj ! »",geste:"Lancer une balle imaginaire."},
+ z:{nom:"le zèbre",son:"zzzz",histoire:"Le zèbre court en zigzag : « zzzz ! »",geste:"Dessiner un zigzag en l'air."},
+ h:{nom:"le hibou muet",son:"(rien)",histoire:"Le hibou ouvre le bec mais aucun son ne sort. La lettre h est silencieuse.",geste:"Poser le doigt sur la bouche."},
+ y:{nom:"le yoyo",son:"yyy",histoire:"Le yoyo descend au bout de son fil : « yyy ! »",geste:"Faire descendre la main."},
+ w:{nom:"le wagon",son:"vvvv",histoire:"Le wagon roule sur ses roues : « vvvv ! »",geste:"Faire tourner les bras comme des roues."},
+ q:{nom:"la queue du chat",son:"k ! k !",histoire:"La queue du chat se dresse toute droite : « k ! k ! »",geste:"Lever un doigt bien droit."}
+};
+const ORDRE=["m","u","é","p","t","n","d","e","b","g","j","z","h","y","w","q"];
+const DEPART=["a","i","o","r","s","f","l","v","c","k","x"];
+const VOY=["a","i","o","u","é","e"];
+const CONS=["m","r","s","f","l","v","c","k","p","t","n","d","b","g","j","z"];
+
+/* ============ MOTS ============ */
+const MOTS=[
+ {m:"il",s:["il"]},{m:"la",s:["la"]},{m:"ma",s:["ma"]},{m:"va",s:["va"]},{m:"os",s:["os"]},
+ {m:"sac",s:["sac"]},{m:"lac",s:["lac"]},{m:"car",s:["car"]},{m:"sol",s:["sol"]},{m:"vol",s:["vol"]},
+ {m:"fil",s:["fil"]},{m:"cri",s:["cri"]},{m:"mal",s:["mal"]},{m:"roc",s:["roc"]},{m:"vif",s:["vif"]},
+ {m:"croc",s:["croc"]},{m:"clic",s:["clic"]},{m:"clac",s:["clac"]},{m:"vrac",s:["vrac"]},
+ {m:"ami",s:["a","mi"]},{m:"avis",s:["a","vis"]},{m:"mari",s:["ma","ri"]},{m:"lama",s:["la","ma"]},
+ {m:"film",s:["film"]},{m:"micro",s:["mi","cro"]},{m:"moka",s:["mo","ka"]},{m:"mica",s:["mi","ca"]},
+ {m:"salami",s:["sa","la","mi"]},{m:"koala",s:["ko","a","la"]},
+ {m:"mur",s:["mur"]},{m:"sur",s:["sur"]},{m:"dur",s:["dur"]},{m:"mural",s:["mu","ral"]},{m:"rusé",s:["ru","sé"]},
+ {m:"vélo",s:["vé","lo"]},{m:"café",s:["ca","fé"]},{m:"élu",s:["é","lu"]},{m:"écu",s:["é","cu"]},
+ {m:"papa",s:["pa","pa"]},{m:"papi",s:["pa","pi"]},{m:"parc",s:["parc"]},{m:"puma",s:["pu","ma"]},
+ {m:"pic",s:["pic"]},{m:"polar",s:["po","lar"]},{m:"épi",s:["é","pi"]},
+ {m:"moto",s:["mo","to"]},{m:"tapis",s:["ta","pis"]},{m:"total",s:["to","tal"]},{m:"tir",s:["tir"]},
+ {m:"actif",s:["ac","tif"]},{m:"été",s:["é","té"]},{m:"métro",s:["mé","tro"]},{m:"taxi",s:["ta","xi"]},
+ {m:"animal",s:["a","ni","mal"]},{m:"canari",s:["ca","na","ri"]},{m:"final",s:["fi","nal"]},{m:"nul",s:["nul"]},
+ {m:"midi",s:["mi","di"]},{m:"dodo",s:["do","do"]},{m:"domino",s:["do","mi","no"]},
+ {m:"menu",s:["me","nu"]},{m:"demi",s:["de","mi"]},{m:"venir",s:["ve","nir"]},{m:"petit",s:["pe","tit"]},
+ {m:"bol",s:["bol"]},{m:"bal",s:["bal"]},{m:"bus",s:["bus"]},{m:"bébé",s:["bé","bé"]},
+ {m:"bravo",s:["bra","vo"]},{m:"banal",s:["ba","nal"]},
+ {m:"gala",s:["ga","la"]},{m:"gris",s:["gris"]},{m:"gras",s:["gras"]},
+ {m:"judo",s:["ju","do"]},{m:"joli",s:["jo","li"]},{m:"jus",s:["jus"]},
+ {m:"zébu",s:["zé","bu"]},{m:"zigzag",s:["zig","zag"]},{m:"gaz",s:["gaz"]},
+ {m:"hamac",s:["ha","mac"]},{m:"yoga",s:["yo","ga"]},{m:"yoyo",s:["yo","yo"]}
+];
+
+/* ============ DESSINS : la lettre devient le personnage ============ */
+const CE="var(--encre)",CB="var(--bleu)",CS="var(--soleil)",CV="var(--vert)",CR="var(--rouge)";
+const L=(t,f)=>`<text x="60" y="88" text-anchor="middle" font-family="Andika, sans-serif" font-size="${f||86}" fill="${CE}">${t}</text>`;
+const O=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||4}" fill="#fff" stroke="${CE}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="1.6" fill="${CE}"/>`;
+const D={
+ a:()=>`${L("a")}<ellipse cx="42" cy="26" rx="6" ry="15" fill="${CS}" transform="rotate(-18 42 26)"/><ellipse cx="66" cy="24" rx="6" ry="15" fill="${CS}" transform="rotate(12 66 24)"/>${O(48,62,4)}`,
+ i:()=>`${L("i")}<circle cx="52" cy="24" r="5" fill="${CB}"/><circle cx="68" cy="24" r="5" fill="${CB}"/><path d="M40 42h13M40 48h13" stroke="${CE}" stroke-width="2" opacity=".45" stroke-linecap="round"/><path d="M78 84q12 4 8-12" stroke="${CE}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ o:()=>`${L("o")}${O(50,42,5)}${O(70,42,5)}`,
+ r:()=>`${L("r")}<path d="M78 56q10-6 14 2" stroke="${CB}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="90" cy="72" r="5" fill="${CB}"/><circle cx="84" cy="90" r="4" fill="${CB}" opacity=".7"/><circle cx="96" cy="97" r="3" fill="${CB}" opacity=".5"/>`,
+ s:()=>`${L("s")}${O(66,48,4)}<path d="M80 52l12-4m0 0l-6-3m6 3l-5 4" stroke="${CR}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+ f:()=>`${L("f")}<circle cx="82" cy="40" r="8" fill="${CB}" opacity=".25"/><circle cx="95" cy="26" r="6" fill="${CB}" opacity=".2"/><circle cx="88" cy="55" r="5" fill="${CB}" opacity=".3"/>`,
+ l:()=>`${L("l")}<ellipse cx="52" cy="18" rx="4" ry="9" fill="${CS}"/><ellipse cx="68" cy="18" rx="4" ry="9" fill="${CS}"/>${O(68,34,4)}<rect x="44" y="70" width="32" height="12" rx="4" fill="${CV}" opacity=".7"/>`,
+ v:()=>`${L("v")}<circle cx="42" cy="92" r="9" fill="${CE}"/><circle cx="42" cy="92" r="3.5" fill="#fff"/><circle cx="78" cy="92" r="9" fill="${CE}"/><circle cx="78" cy="92" r="3.5" fill="#fff"/>${O(60,54,4)}`,
+ c:()=>`${L("c")}<polygon points="74,52 83,55 74,61" fill="#fff" stroke="${CE}" stroke-width="1.5"/><polygon points="76,74 85,72 79,82" fill="#fff" stroke="${CE}" stroke-width="1.5"/>${O(56,44,4)}`,
+ k:()=>`${L("k")}<ellipse cx="44" cy="20" rx="4" ry="9" fill="${CS}"/>${O(46,38,4)}<circle cx="76" cy="84" r="8" fill="${CS}" opacity=".5"/>`,
+ x:()=>`${L("x")}<rect x="18" y="42" width="14" height="6" rx="3" fill="${CR}"/><rect x="18" y="56" width="14" height="6" rx="3" fill="${CS}"/><rect x="18" y="70" width="14" height="6" rx="3" fill="${CV}"/><circle cx="96" cy="44" r="6" fill="${CB}"/><path d="M96 50l-6 14" stroke="${CB}" stroke-width="3" stroke-linecap="round"/>`,
+ m:()=>`${L("m")}<circle cx="88" cy="28" r="6" fill="${CS}"/><path d="M82 28h-6M94 28h6" stroke="${CE}" stroke-width="2" stroke-linecap="round"/>${O(44,66,3.5)}${O(76,66,3.5)}`,
+ u:()=>`${L("u")}<circle cx="38" cy="34" r="7" fill="${CB}" opacity=".25"/><circle cx="48" cy="20" r="5" fill="${CB}" opacity=".2"/><circle cx="82" cy="32" r="7" fill="${CB}" opacity=".25"/>${O(60,72,4)}`,
+ "é":()=>`${L("é")}<path d="M22 36l9 4-9 4M98 36l-9 4 9 4" stroke="${CS}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="74" cy="24" r="4" fill="${CS}"/>`,
+ p:()=>`${L("p")}<rect x="70" y="38" width="24" height="9" rx="4" fill="${CB}"/><path d="M82 47v16" stroke="${CB}" stroke-width="4" stroke-linecap="round"/>${O(48,62,4)}`,
+ t:()=>`${L("t")}<rect x="30" y="88" width="54" height="14" rx="6" fill="${CV}" opacity=".7"/><path d="M84 30l14-12" stroke="${CS}" stroke-width="5" stroke-linecap="round"/><circle cx="99" cy="16" r="5" fill="${CS}"/>`,
+ n:()=>`${L("n")}<path d="M28 52L60 24l32 28" stroke="${CR}" stroke-width="5" fill="none" stroke-linejoin="round"/>${O(52,70,4)}<circle cx="74" cy="74" r="3" fill="${CE}"/>`,
+ d:()=>`${L("d")}<path d="M74 24l7 8 7-8" stroke="${CV}" stroke-width="4" fill="none" stroke-linecap="round"/>${O(46,66,4)}<path d="M26 96q8-8 16 0" stroke="${CV}" stroke-width="3" fill="none"/>`,
+ e:()=>`${L("e")}<path d="M74 40q14-10 18 6t-16 14" stroke="${CS}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="32" cy="44" r="3" fill="${CE}"/>`,
+ b:()=>`${L("b")}<circle cx="46" cy="24" r="8" fill="${CR}" opacity=".85"/>${O(64,66,4)}`,
+ g:()=>`${L("g")}${O(48,58,4)}${O(70,58,4)}<path d="M26 78q-8 8 2 12M94 78q8 8-2 12" stroke="${CV}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ j:()=>`${L("j")}<circle cx="72" cy="28" r="7" fill="${CS}"/><circle cx="90" cy="46" r="5" fill="${CR}" opacity=".8"/>`,
+ z:()=>`${L("z")}<path d="M16 32l10 6-10 6" stroke="${CE}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M98 74l-10 6 10 6" stroke="${CE}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ h:()=>`${L("h")}${O(44,42,4)}${O(64,42,4)}<path d="M50 56h12" stroke="${CS}" stroke-width="4" stroke-linecap="round"/>`,
+ y:()=>`${L("y")}<path d="M60 18v14" stroke="${CE}" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="14" r="6" fill="${CB}"/>`,
+ w:()=>`${L("w")}<circle cx="40" cy="96" r="8" fill="${CE}"/><circle cx="80" cy="96" r="8" fill="${CE}"/>${O(60,58,4)}`,
+ q:()=>`${L("q")}<path d="M80 74q14 6 10-16" stroke="${CS}" stroke-width="4" fill="none" stroke-linecap="round"/>${O(48,58,4)}`
+};
+const perso=(l)=>`<svg viewBox="0 0 120 120" class="perso" role="img" aria-label="${P[l]?P[l].nom:l}">${(D[l]||(()=>L(l)))()}</svg>`;
+
+/* ============ MÉMOIRE ============ */
+const CLE="copains-lettres-v2";
+const aujourdhui=()=>new Date().toISOString().slice(0,10);
+let E={stats:{},connues:[...DEPART],courante:"m",depuis:aujourdhui(),dessins:{},jours:{}};
+function charger(){
+  try{const b=localStorage.getItem(CLE); if(b) E=Object.assign(E,JSON.parse(b));}catch(e){}
+  toutes().forEach(l=>{ if(!E.stats[l]) E.stats[l]={score:DEPART.includes(l)?3:0,ok:0,ind:0,ko:0}; });
+}
+function sauver(){
+  try{ localStorage.setItem(CLE,JSON.stringify(E)); }
+  catch(e){ alert("La mémoire du navigateur est pleine. Supprimez un ancien dessin dans l'album."); }
+}
+function toutes(){ return E.courante?[...E.connues,E.courante]:[...E.connues]; }
+function noter(l,res){
+  const s=E.stats[l]||(E.stats[l]={score:0,ok:0,ind:0,ko:0});
+  if(res==="ok"){ s.ok++; s.score=Math.min(5,s.score+1);
+    E.jours[l]=E.jours[l]||[]; if(!E.jours[l].includes(aujourdhui())) E.jours[l].push(aujourdhui()); }
+  else if(res==="ind"){ s.ind++; }
+  else { s.ko++; s.score=Math.max(0,s.score-1); }
+  sauver();
+}
+function tirer(liste){
+  const p=liste.map(l=>({l,p:6-((E.stats[l]||{}).score||0)}));
+  let t=p.reduce((a,b)=>a+b.p,0), r=Math.random()*t;
+  for(const x of p){ r-=x.p; if(r<=0) return x.l; }
+  return liste[0];
+}
+function motsDispo(){ const d=toutes(); return MOTS.filter(w=>[...w.m].every(c=>d.includes(c))); }
+function syllabesDe(l){
+  const d=toutes(), dur=(c,v)=>!((c==="c"||c==="g")&&/[ieé]/.test(v));
+  if(VOY.includes(l)) return CONS.filter(c=>d.includes(c)&&dur(c,l)).map(c=>c+l);
+  return VOY.filter(v=>d.includes(v)&&dur(l,v)).map(v=>l+v);
+}
+const joursDistincts=l=>((E.jours[l]||[]).length);
+const lettreSuivante=()=>ORDRE.find(l=>!E.connues.includes(l)&&l!==E.courante)||null;
+function pretePourSuivante(){ const s=E.stats[E.courante]; return !!s&&s.score>=4&&joursDistincts(E.courante)>=2; }
+
+/* ============ RENDU ============ */
+const app=document.getElementById("app");
+const barre=(t,d)=>`<div class="barre"><button class="retour" onclick="aller('accueil')">← Accueil</button><h2>${t}</h2><div class="espace"></div><div class="compteur">${d||""}</div></div>`;
+let vue="accueil";
+function aller(v){ vue=v; rendre(); }
+
+function vueAccueil(){
+  const c=E.courante;
+  app.innerHTML=`<div class="accueil">
+   <div class="titre"><h1>Les copains des lettres</h1><p>Chaque lettre est un personnage. On le retrouve, on l'apprend, on lit avec lui.</p></div>
+   <div class="tuiles">
+    ${c?`<button class="tuile phare" onclick="demarrerSeance()">${perso(c)}<span class="txt"><b>La séance du jour</b><span>Révisions, le nouveau copain « ${c} », puis des mots. Environ 12 minutes.</span></span></button>`:""}
+    <button class="tuile" onclick="demarrerRevision()"><span class="emoji">👋</span><b>Retrouver les copains</b><span>Dix lettres : celles qui hésitent reviennent plus souvent.</span></button>
+    <button class="tuile" onclick="aller('syllabes')"><span class="emoji">🤝</span><b>Syllabes et mots</b><span>Deux personnages se rencontrent, puis de vrais mots à lire.</span></button>
+    <button class="tuile" onclick="aller('album')"><span class="emoji">📖</span><b>L'album</b><span>Les personnages appris, leurs histoires et ses dessins.</span></button>
+   </div>
+   <button class="lien-parent" onclick="aller('parent')">Suivi pour le parent</button>
+  </div>`;
+}
+
+/* ---- séance du jour ---- */
+let S={et:1,file:[],i:0,indice:false,ok:0,sousEt:0,syl:[],js:0,mots:[],jm:0};
+function demarrerSeance(){
+  const anciennes=E.connues.filter(l=>l!==E.courante);
+  const tri=[...anciennes].sort((a,b)=>E.stats[a].score-E.stats[b].score);
+  const fragiles=tri.slice(0,2);
+  const solides=tri.filter(l=>!fragiles.includes(l)).slice(-4);
+  const solide=solides[Math.floor(Math.random()*solides.length)]||tri[tri.length-1];
+  const avecLettre=motsDispo().filter(w=>w.m.includes(E.courante));
+  S={et:1,file:[solide,...fragiles].filter(Boolean),i:0,indice:false,ok:0,sousEt:0,
+     syl:syllabesDe(E.courante),js:0,
+     mots:(avecLettre.length?avecLettre:motsDispo()).slice(0,6),jm:0};
+  aller("seance");
+}
+const etapesHTML=n=>`<div class="etapes">${[1,2,3].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>`;
+function vueSeance(){
+  if(S.et===1) return etapeRevision();
+  if(S.et===2) return etapeNouveau();
+  if(S.et===3) return etapeMots();
+  return etapeFin();
+}
+function etapeRevision(){
+  if(S.i>=S.file.length){ S.et=2; S.sousEt=0; return rendre(); }
+  const l=S.file[S.i];
+  app.innerHTML=barre("1. On retrouve les copains",`${S.i+1} / ${S.file.length}`)+etapesHTML(1)+`
+   <div class="scene">${S.indice?`<div class="perso-boite">${perso(l)}<p class="perso-nom">${P[l].nom}</p><p class="perso-histoire">${P[l].histoire}</p></div>`:`<p class="lettre-geante">${l}</p>`}</div>
+   ${S.indice?"":`<div class="boutons une rangee"><button class="btn clair" onclick="S.indice=true;rendre()">Montrer le personnage</button></div>`}
+   <div class="boutons">
+    <button class="btn vert" onclick="repSeance('ok')">Trouvé<small>toute seule</small></button>
+    <button class="btn orange" onclick="repSeance('ind')">Trouvé<small>avec l'indice</small></button>
+    <button class="btn rouge" onclick="repSeance('ko')">Pas trouvé<small>on la revoit</small></button>
+   </div>`;
+}
+function repSeance(r){ noter(S.file[S.i],r); if(r==="ok")S.ok++; S.i++; S.indice=false; rendre(); }
+
+function etapeNouveau(){
+  const l=E.courante, e=S.sousEt;
+  if(e===0){
+    app.innerHTML=barre("2. Le nouveau copain")+etapesHTML(2)+`
+     <div class="scene"><div class="perso-boite">${perso(l)}
+      <p class="perso-nom">${P[l].nom} — « ${P[l].son} »</p>
+      <p class="perso-histoire">${P[l].histoire}</p></div></div>
+     <div class="boutons une"><button class="btn bleu" onclick="S.sousEt=1;rendre()">On fait le geste ensemble</button></div>`;
+  } else if(e===1){
+    app.innerHTML=barre("2. Le nouveau copain")+etapesHTML(2)+`
+     <div class="scene"><div class="perso-boite"><p class="lettre-geante" style="font-size:min(22vh,130px)">${l}</p>
+      <p class="perso-histoire"><b>Le geste :</b> ${P[l].geste}</p>
+      <p class="perso-histoire">Faites-le tous les deux en disant « ${P[l].son} », trois fois de suite.</p></div></div>
+     <div class="boutons une"><button class="btn bleu" onclick="S.sousEt=2;rendre()">Maintenant, elle dessine</button></div>`;
+  } else {
+    app.innerHTML=barre("2. Son dessin")+etapesHTML(2)+`
+     <div class="scene"><div class="dessin-zone">
+      <p class="perso-histoire">Dessine ${P[l].nom} avec ton doigt.</p>
+      <canvas id="toile" width="600" height="600"></canvas>${palette()}</div></div>
+     <div class="boutons deux">
+      <button class="btn vert" onclick="garderDessin('${l}',()=>{S.et=3;rendre()})">Garder le dessin<small>il rejoint l'album</small></button>
+      <button class="btn clair" onclick="S.et=3;rendre()">Passer<small>on dessinera plus tard</small></button>
+     </div>`;
+    initToile(l);
+  }
+}
+const palette=()=>`<div class="pinceaux">
+  ${["#22304A","#4A6FD4","#E6A23C","#3E9E6B","#D0574B"].map((c,i)=>`<button class="pot" style="background:${c}" aria-pressed="${i===0}" onclick="couleur(this,'${c}')"></button>`).join("")}
+  <button class="gomme" onclick="effacer()">Tout effacer</button></div>`;
+
+/* --- dessin --- */
+let T={dessine:false,c:"#22304A"};
+function initToile(l){
+  const cv=document.getElementById("toile"); if(!cv) return;
+  const ctx=cv.getContext("2d");
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height);
+  if(E.dessins[l]){ const img=new Image(); img.onload=()=>ctx.drawImage(img,0,0,cv.width,cv.height); img.src=E.dessins[l]; }
+  ctx.lineWidth=16; ctx.lineCap="round"; ctx.lineJoin="round";
+  const pos=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height];};
+  cv.addEventListener("pointerdown",ev=>{cv.setPointerCapture(ev.pointerId);T.dessine=true;const[x,y]=pos(ev);
+    ctx.strokeStyle=T.c;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+0.1,y);ctx.stroke();});
+  cv.addEventListener("pointermove",ev=>{if(!T.dessine)return;const[x,y]=pos(ev);ctx.lineTo(x,y);ctx.stroke();});
+  ["pointerup","pointercancel","pointerleave"].forEach(e=>cv.addEventListener(e,()=>{T.dessine=false;}));
+}
+function couleur(b,c){ T.c=c; document.querySelectorAll(".pot").forEach(p=>p.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); }
+function effacer(){ const cv=document.getElementById("toile"); if(!cv) return; const x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,cv.width,cv.height); }
+function garderDessin(l,apres){
+  const cv=document.getElementById("toile"); if(!cv) return;
+  const p=document.createElement("canvas"); p.width=320; p.height=320;
+  p.getContext("2d").drawImage(cv,0,0,320,320);
+  E.dessins[l]=p.toDataURL("image/jpeg",0.7); sauver(); apres();
+}
+
+function etapeMots(){
+  const l=E.courante, nbSyl=Math.min(4,S.syl.length), nbMots=Math.min(5,S.mots.length);
+  if(S.js<nbSyl){
+    const syl=S.syl[S.js];
+    app.innerHTML=barre(`3. On lit avec « ${l} »`,`syllabe ${S.js+1} / ${nbSyl}`)+etapesHTML(3)+`
+     <div class="scene"><div class="rencontre">${perso(syl[0])}<span class="plus">+</span>${perso(syl[1])}</div>
+      <p class="mot">${syl}</p></div>
+     <div class="boutons deux"><button class="btn vert" onclick="S.js++;rendre()">Elle a lu !</button>
+     <button class="btn clair" onclick="S.js++;rendre()">On passe</button></div>`;
+    return;
+  }
+  if(S.jm>=nbMots){ S.et=4; return rendre(); }
+  const mot=S.mots[S.jm], c=["s1","s2","s3"];
+  app.innerHTML=barre(`3. On lit avec « ${l} »`,`mot ${S.jm+1} / ${nbMots}`)+etapesHTML(3)+`
+   <div class="scene"><p class="mot">${mot.s.map((s,i)=>`<span class="${c[i%3]}">${s}</span>`).join("")}</p></div>
+   <div class="boutons deux"><button class="btn vert" onclick="S.jm++;rendre()">Elle a lu !</button>
+   <button class="btn clair" onclick="S.jm++;rendre()">On passe</button></div>`;
+}
+
+function etapeFin(){
+  const l=E.courante, pret=pretePourSuivante(), suiv=lettreSuivante();
+  app.innerHTML=barre("C'est fini !")+`
+   <div class="scene fin"><p class="gros">${S.ok} / ${S.file.length}</p>
+    <p>lettres retrouvées toute seule</p>
+    <p class="etoiles">${"⭐".repeat(Math.max(1,S.ok+1))}</p>
+    <p class="perso-histoire">${pret
+      ?`« ${l} » a l'air solide : trouvée sans indice sur ${joursDistincts(l)} jours différents.`
+      :`Pour « ${l} », il faut encore l'entendre juste sans indice sur au moins deux jours différents (pour l'instant ${joursDistincts(l)}).`}</p></div>
+   <div class="boutons deux">
+    <button class="btn ${pret?"vert":"clair"}" onclick="validerLettre()">Elle connaît « ${l} »<small>${suiv?`on passe à « ${suiv} »`:"c'était la dernière"}</small></button>
+    <button class="btn bleu" onclick="aller('accueil')">On garde « ${l} »<small>on la retravaille demain</small></button>
+   </div>`;
+}
+function validerLettre(){
+  const l=E.courante;
+  if(l&&!E.connues.includes(l)) E.connues.push(l);
+  E.courante=lettreSuivante(); E.depuis=aujourdhui();
+  if(E.courante&&!E.stats[E.courante]) E.stats[E.courante]={score:0,ok:0,ind:0,ko:0};
+  sauver(); aller("accueil");
+}
+
+/* ---- révision libre ---- */
+let R={file:[],i:0,indice:false,res:[]};
+function demarrerRevision(){
+  R={file:[],i:0,indice:false,res:[]};
+  const d=toutes(), vus={}; let garde=0;
+  while(R.file.length<10&&garde++<400){
+    const l=tirer(d);
+    if((vus[l]||0)>=2) continue;
+    if(R.file.length&&R.file[R.file.length-1]===l) continue;
+    vus[l]=(vus[l]||0)+1; R.file.push(l);
+  }
+  aller("revision");
+}
+function vueRevision(){
+  if(R.i>=R.file.length){
+    const ok=R.res.filter(x=>x==="ok").length;
+    app.innerHTML=barre("C'est fini !")+`<div class="scene fin"><p class="gros">${ok} / ${R.res.length}</p>
+      <p>trouvés toute seule</p><p class="etoiles">${"⭐".repeat(Math.max(1,Math.round(ok/2)))}</p></div>
+      <div class="boutons deux"><button class="btn bleu" onclick="demarrerRevision()">Encore une fois</button>
+      <button class="btn clair" onclick="aller('accueil')">Accueil</button></div>`;
+    return;
+  }
+  const l=R.file[R.i];
+  app.innerHTML=barre("Retrouver les copains",`${R.i+1} / ${R.file.length}`)+`
+   <div class="scene">${R.indice?`<div class="perso-boite">${perso(l)}<p class="perso-nom">${P[l].nom}</p><p class="perso-histoire">${P[l].histoire}</p></div>`:`<p class="lettre-geante">${l}</p>`}</div>
+   ${R.indice?"":`<div class="boutons une rangee"><button class="btn clair" onclick="R.indice=true;rendre()">Montrer le personnage</button></div>`}
+   <div class="boutons">
+    <button class="btn vert" onclick="repR('ok')">Trouvé<small>toute seule</small></button>
+    <button class="btn orange" onclick="repR('ind')">Trouvé<small>avec l'indice</small></button>
+    <button class="btn rouge" onclick="repR('ko')">Pas trouvé<small>on la revoit</small></button>
+   </div>`;
+}
+function repR(r){ noter(R.file[R.i],r); R.res.push(r); R.i++; R.indice=false; rendre(); }
+
+/* ---- syllabes & mots libres ---- */
+let Y={mode:"syllabes",c:"m",v:"a",mot:null};
+function tirerSyl(){
+  const d=toutes(), cs=CONS.filter(c=>d.includes(c)), vs=VOY.filter(v=>d.includes(v));
+  if(!cs.length||!vs.length) return;
+  let c,v,n=0;
+  do{ c=cs[Math.floor(Math.random()*cs.length)]; v=vs[Math.floor(Math.random()*vs.length)]; n++; }
+  while(((((c==="c")||(c==="g"))&&/[ieé]/.test(v))||(c===Y.c&&v===Y.v))&&n<80);
+  Y.c=c; Y.v=v;
+}
+function tirerMot(){ const L2=motsDispo(); if(!L2.length) return; let m,n=0;
+  do{ m=L2[Math.floor(Math.random()*L2.length)]; n++; }while(Y.mot&&m.m===Y.mot.m&&n<40); Y.mot=m; }
+function vueSyllabes(){
+  let scene;
+  if(Y.mode==="syllabes") scene=`<div class="rencontre">${perso(Y.c)}<span class="plus">+</span>${perso(Y.v)}</div><p class="mot">${Y.c}${Y.v}</p>`;
+  else { if(!Y.mot) tirerMot(); const c=["s1","s2","s3"];
+    scene=Y.mot?`<p class="mot">${Y.mot.s.map((s,i)=>`<span class="${c[i%3]}">${s}</span>`).join("")}</p>`:`<p class="perso-histoire">Encore un peu de patience : il faut quelques lettres de plus.</p>`; }
+  app.innerHTML=barre("Syllabes et mots")+`
+   <div class="onglets"><button class="onglet" aria-pressed="${Y.mode==="syllabes"}" onclick="Y.mode='syllabes';rendre()">Syllabes</button>
+   <button class="onglet" aria-pressed="${Y.mode==="mots"}" onclick="Y.mode='mots';tirerMot();rendre()">Mots</button></div>
+   <div class="scene">${scene}</div>
+   <div class="boutons deux"><button class="btn vert" onclick="suivY()">Elle a lu !<small>suivant</small></button>
+   <button class="btn clair" onclick="suivY()">Autre chose<small>on passe</small></button></div>`;
+}
+function suivY(){ Y.mode==="syllabes"?tirerSyl():tirerMot(); rendre(); }
+
+/* ---- album ---- */
+let A={ouvert:null,dessin:false};
+function vueAlbum(){
+  if(A.ouvert&&A.dessin){
+    const l=A.ouvert;
+    app.innerHTML=`<div class="barre"><button class="retour" onclick="A.dessin=false;rendre()">← Retour</button><h2>Dessiner ${P[l].nom}</h2></div>
+     <div class="scene"><div class="dessin-zone"><canvas id="toile" width="600" height="600"></canvas>${palette()}</div></div>
+     <div class="boutons deux"><button class="btn vert" onclick="garderDessin('${l}',()=>{A.dessin=false;rendre()})">Garder le dessin</button>
+     <button class="btn clair" onclick="A.dessin=false;rendre()">Annuler</button></div>`;
+    initToile(l); return;
+  }
+  if(A.ouvert){
+    const l=A.ouvert, mots=motsDispo().filter(w=>w.m.includes(l)).slice(0,5).map(w=>w.m).join(" · ");
+    app.innerHTML=`<div class="barre"><button class="retour" onclick="A.ouvert=null;rendre()">← L'album</button><h2>${P[l].nom}</h2></div>
+     <div class="scene"><div class="perso-boite">${perso(l)}
+      <p class="perso-nom">${l} — « ${P[l].son} »</p>
+      <p class="perso-histoire">${P[l].histoire}</p>
+      <p class="perso-histoire"><b>Le geste :</b> ${P[l].geste}</p>
+      ${mots?`<p class="perso-histoire"><b>On le trouve dans :</b> ${mots}</p>`:""}
+      ${E.dessins[l]?`<img class="dessin-enfant" src="${E.dessins[l]}" alt="Son dessin de ${P[l].nom}">`:""}</div></div>
+     <div class="boutons deux"><button class="btn bleu" onclick="A.dessin=true;rendre()">${E.dessins[l]?"Refaire le dessin":"Dessiner ce copain"}</button>
+     <button class="btn clair" onclick="A.ouvert=null;rendre()">Retour à l'album</button></div>`;
+    return;
+  }
+  const d=toutes(), bloquees=Object.keys(P).filter(l=>!d.includes(l));
+  app.innerHTML=barre("L'album",`${d.length} personnages`)+`
+   <div class="album">
+    ${d.map(l=>`<button class="vignette ${l===E.courante?"jour":""}" onclick="A.ouvert='${l}';rendre()">
+      ${E.dessins[l]?`<img src="${E.dessins[l]}" alt="">`:perso(l)}<b>${P[l].nom}</b></button>`).join("")}
+    ${bloquees.map(l=>`<button class="vignette bloquee" disabled>${perso(l)}<b>bientôt</b></button>`).join("")}
+   </div>`;
+}
+
+/* ---- suivi parent ---- */
+function vueParent(){
+  const d=toutes(), tri=[...d].sort((a,b)=>E.stats[a].score-E.stats[b].score);
+  const total=d.reduce((a,l)=>a+E.stats[l].ok+E.stats[l].ind+E.stats[l].ko,0);
+  const l=E.courante;
+  let conseil;
+  if(!l) conseil="Toutes les lettres prévues sont apprises. Bravo à toutes les deux !";
+  else if(pretePourSuivante()) conseil=`« ${l} » est trouvée sans indice sur ${joursDistincts(l)} jours différents. Vous pouvez passer à « ${lettreSuivante()||"la suite"} » à la fin de la prochaine séance.`;
+  else if(total<15) conseil="Encore une ou deux séances avant d'en tirer des conclusions : les chiffres deviennent parlants après une quinzaine de réponses.";
+  else conseil=`On reste sur « ${l} » : il faut qu'elle la trouve sans indice sur au moins deux jours différents (pour l'instant ${joursDistincts(l)}).`;
+  app.innerHTML=barre("Suivi")+`
+   <div class="parent"><h3>Lettre du jour : « ${l||"—"} »</h3><p class="conseil">${conseil}</p>
+    ${tri.map(x=>`<div class="ligne"><span class="l">${x}</span>
+      <span class="jauge"><i style="width:${((E.stats[x]||{}).score||0)*20}%"></i></span>
+      <span class="n">${E.stats[x].ok} seule · ${E.stats[x].ind} indice · ${E.stats[x].ko} non</span></div>`).join("")}
+    <button class="mini" onclick="sauvegarde()">Télécharger une sauvegarde</button>
+    <button class="mini rouge" onclick="remiseAZero()">Tout remettre à zéro</button></div>
+   <div class="boutons une"><button class="btn clair" onclick="aller('accueil')">Retour</button></div>`;
+}
+async function sauvegarde(){
+  try{
+    const dl=(typeof claude!=="undefined"&&claude.use)?await claude.use("downloads"):null;
+    if(!dl){ alert("La sauvegarde n'est pas disponible ici."); return; }
+    await dl.save({filename:`lettres-${aujourdhui()}.json`,data:JSON.stringify(E)});
+  }catch(e){ alert("La sauvegarde n'a pas pu se faire."); }
+}
+function remiseAZero(){
+  if(!confirm("Effacer les résultats et les dessins ?")) return;
+  E={stats:{},connues:[...DEPART],courante:"m",depuis:aujourdhui(),dessins:{},jours:{}};
+  toutes().forEach(l=>E.stats[l]={score:DEPART.includes(l)?3:0,ok:0,ind:0,ko:0});
+  sauver(); aller("accueil");
+}
+
+/* ---- routeur ---- */
+function rendre(){
+  ({accueil:vueAccueil,seance:vueSeance,revision:vueRevision,syllabes:vueSyllabes,album:vueAlbum,parent:vueParent}[vue]||vueAccueil)();
+  window.scrollTo(0,0);
+}
+charger(); tirerSyl(); rendre();
+</script>
+</body>
+</html>
