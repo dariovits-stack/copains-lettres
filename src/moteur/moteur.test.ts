@@ -71,6 +71,10 @@ describe("syllabes", () => {
     expect(syllabesDe("a", ["m", "p", "h", "y", "a"])).toEqual(["ma", "pa"]);
   });
 
+  it("pour e exclut c et g devant e", () => {
+    expect(syllabesDe("e", ["c", "g", "m", "e"])).toEqual(["me"]);
+  });
+
   it("une liste de syllabes vide signifie aucune syllabe générée", () => {
     expect(syllabesDe("s_z", ["s", "o", "e"])).toEqual([]);
   });

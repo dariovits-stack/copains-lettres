@@ -185,6 +185,12 @@ export function syllabesDe(
     );
     return [...consonnesConnues]
       .filter((id) => id !== "h" && id !== "y")
+      .filter((id) => {
+        if (id === "c" || id === "g") {
+          return !["e", "i", "é"].includes(grapheme);
+        }
+        return true;
+      })
       .map((id) => `${contenu.graphemes[id]?.ecrit ?? id}${grapheme}`);
   }
 
