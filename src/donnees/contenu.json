@@ -1,0 +1,2652 @@
+{
+ "version": 1,
+ "notation": "Décomposition : graphèmes séparés par '.', syllabes par '-', lettre muette entre parenthèses. s_z = s qui chante z, c_s = c qui fait s, g_j = g qui fait j : on écrit la lettre seule à l'écran. Exemple : 'ch.o-c.o-l.a.(t)'.",
+ "mondes": [
+  {
+   "id": 1,
+   "nom": "Les lettres qui chantent",
+   "graphemes": [
+    "a",
+    "i",
+    "o",
+    "r",
+    "s",
+    "f",
+    "l",
+    "v",
+    "m",
+    "u",
+    "é",
+    "e",
+    "n",
+    "j",
+    "z"
+   ]
+  },
+  {
+   "id": 2,
+   "nom": "Les lettres qui claquent",
+   "graphemes": [
+    "c",
+    "k",
+    "x",
+    "p",
+    "t",
+    "d",
+    "b",
+    "g",
+    "h",
+    "y"
+   ]
+  },
+  {
+   "id": 3,
+   "nom": "Les copains qui se donnent la main",
+   "graphemes": [
+    "ou",
+    "ch",
+    "on",
+    "an",
+    "oi",
+    "in",
+    "eu",
+    "ai",
+    "qu",
+    "gn"
+   ]
+  },
+  {
+   "id": 4,
+   "nom": "Un son, plusieurs habits",
+   "graphemes": [
+    "au",
+    "eau",
+    "en",
+    "è",
+    "ê",
+    "er",
+    "ez",
+    "s_z",
+    "c_s",
+    "g_j",
+    "ain",
+    "ph",
+    "w"
+   ]
+  }
+ ],
+ "graphemes": {
+  "a": {
+   "ecrit": "a",
+   "nom": "l'âne",
+   "son": "aaaa",
+   "histoire": "L'âne ouvre grand la bouche : « aaaa ! »",
+   "geste": "Ouvrir grand la bouche.",
+   "emoji": "🫏",
+   "type": "voyelle"
+  },
+  "i": {
+   "ecrit": "i",
+   "nom": "la souris",
+   "son": "iiii",
+   "histoire": "La souris couine tout doucement : « iiii ! » Le point, c'est sa tête.",
+   "geste": "Étirer les lèvres en souriant.",
+   "emoji": "🐭",
+   "type": "voyelle"
+  },
+  "o": {
+   "ecrit": "o",
+   "nom": "la bouche étonnée",
+   "son": "oooo",
+   "histoire": "La bouche fait un rond tout surpris : « ooooh ! »",
+   "geste": "Faire un rond avec les doigts devant la bouche.",
+   "emoji": "😮",
+   "type": "voyelle"
+  },
+  "r": {
+   "ecrit": "r",
+   "nom": "le robinet",
+   "son": "rrrr",
+   "histoire": "Le robinet gargouille quand l'eau coule : « rrrr ! »",
+   "geste": "Tourner la main comme un robinet.",
+   "emoji": "🚰",
+   "type": "consonne"
+  },
+  "s": {
+   "ecrit": "s",
+   "nom": "le serpent",
+   "son": "ssss",
+   "histoire": "Le serpent siffle dans l'herbe : « ssss ! »",
+   "geste": "Faire onduler la main.",
+   "emoji": "🐍",
+   "type": "consonne"
+  },
+  "f": {
+   "ecrit": "f",
+   "nom": "la fumée",
+   "son": "ffff",
+   "histoire": "La fumée s'échappe de la cheminée : « ffff ! »",
+   "geste": "Souffler sur sa main.",
+   "emoji": "💨",
+   "type": "consonne"
+  },
+  "l": {
+   "ecrit": "l",
+   "nom": "le lama",
+   "son": "llll",
+   "histoire": "Le lama lève son long cou et chante : « lllla ! »",
+   "geste": "Étirer le cou vers le haut.",
+   "emoji": "🦙",
+   "type": "consonne"
+  },
+  "v": {
+   "ecrit": "v",
+   "nom": "la voiture",
+   "son": "vvvv",
+   "histoire": "La voiture fait vrombir son moteur : « vvvv ! »",
+   "geste": "Tourner un volant.",
+   "emoji": "🚗",
+   "type": "consonne"
+  },
+  "m": {
+   "ecrit": "m",
+   "nom": "la montagne à miel",
+   "son": "mmmm",
+   "histoire": "L'ours grimpe les deux bosses de la montagne et goûte le miel : « mmmm, c'est bon ! »",
+   "geste": "Se frotter le ventre.",
+   "emoji": "🍯",
+   "type": "consonne"
+  },
+  "u": {
+   "ecrit": "u",
+   "nom": "l'usine",
+   "son": "uuuu",
+   "histoire": "L'usine souffle par ses deux cheminées : « uuuu ! »",
+   "geste": "Avancer les lèvres bien en avant.",
+   "emoji": "🏭",
+   "type": "voyelle"
+  },
+  "é": {
+   "ecrit": "é",
+   "nom": "l'étoile",
+   "son": "éééé",
+   "histoire": "L'étoile brille dans le ciel : « éééé ! » Son petit trait, c'est son rayon.",
+   "geste": "Ouvrir les mains comme une étoile.",
+   "emoji": "⭐",
+   "type": "voyelle"
+  },
+  "e": {
+   "ecrit": "e",
+   "nom": "l'escargot",
+   "son": "euh",
+   "histoire": "L'escargot tout enroulé se repose : « euh… »",
+   "geste": "Enrouler le doigt en spirale.",
+   "emoji": "🐌",
+   "type": "voyelle"
+  },
+  "n": {
+   "ecrit": "n",
+   "nom": "la niche",
+   "son": "nnnn",
+   "histoire": "Dans sa niche, le chien grogne tout doucement : « nnnn ! »",
+   "geste": "Poser le doigt sur le nez qui vibre.",
+   "emoji": "🐶",
+   "type": "consonne"
+  },
+  "j": {
+   "ecrit": "j",
+   "nom": "le jongleur",
+   "son": "jjjj",
+   "histoire": "Le jongleur lance sa balle en l'air : « jjjj ! »",
+   "geste": "Lancer une balle imaginaire.",
+   "emoji": "🤹",
+   "type": "consonne"
+  },
+  "z": {
+   "ecrit": "z",
+   "nom": "le zèbre",
+   "son": "zzzz",
+   "histoire": "Le zèbre court en zigzag : « zzzz ! »",
+   "geste": "Dessiner un zigzag en l'air.",
+   "emoji": "🦓",
+   "type": "consonne"
+  },
+  "c": {
+   "ecrit": "c",
+   "nom": "le crocodile",
+   "son": "k ! k !",
+   "histoire": "Le crocodile claque des dents : « k ! k ! k ! »",
+   "geste": "Claquer les deux mains l'une contre l'autre.",
+   "emoji": "🐊",
+   "type": "consonne"
+  },
+  "k": {
+   "ecrit": "k",
+   "nom": "le kangourou",
+   "son": "k ! k !",
+   "histoire": "Le kangourou saute très haut : « k ! k ! k ! »",
+   "geste": "Sauter sur place.",
+   "emoji": "🦘",
+   "type": "consonne"
+  },
+  "x": {
+   "ecrit": "x",
+   "nom": "le xylophone",
+   "son": "kss",
+   "histoire": "Le xylophone fait « kss » quand on tape sur ses barres.",
+   "geste": "Taper deux fois dans les mains.",
+   "emoji": "🎶",
+   "type": "consonne"
+  },
+  "p": {
+   "ecrit": "p",
+   "nom": "la pompe",
+   "son": "p ! p !",
+   "histoire": "La pompe à vélo pousse l'air : « p ! p ! p ! »",
+   "geste": "Pousser les deux mains vers le bas.",
+   "emoji": "🚲",
+   "type": "consonne"
+  },
+  "t": {
+   "ecrit": "t",
+   "nom": "le tambour",
+   "son": "t ! t !",
+   "histoire": "La baguette tape sur le tambour : « t ! t ! t ! »",
+   "geste": "Taper l'index sur la table.",
+   "emoji": "🥁",
+   "type": "consonne"
+  },
+  "d": {
+   "ecrit": "d",
+   "nom": "le dinosaure",
+   "son": "d ! d !",
+   "histoire": "Le dinosaure avance avec sa grosse bosse sur le dos : « d ! d ! »",
+   "geste": "Taper deux fois du pied.",
+   "emoji": "🦕",
+   "type": "consonne"
+  },
+  "b": {
+   "ecrit": "b",
+   "nom": "le ballon",
+   "son": "b ! b !",
+   "histoire": "Le ballon accroché à son bâton rebondit : « b ! b ! »",
+   "geste": "Faire rebondir un ballon imaginaire.",
+   "emoji": "🎈",
+   "type": "consonne"
+  },
+  "g": {
+   "ecrit": "g",
+   "nom": "la grenouille",
+   "son": "g ! g !",
+   "histoire": "La grenouille saute dans la mare : « g ! g ! »",
+   "geste": "Plier les genoux et sauter.",
+   "emoji": "🐸",
+   "type": "consonne"
+  },
+  "h": {
+   "ecrit": "h",
+   "nom": "le hibou muet",
+   "son": "(rien)",
+   "histoire": "Le hibou ouvre le bec mais aucun son ne sort. La lettre h est silencieuse.",
+   "geste": "Poser le doigt sur la bouche.",
+   "emoji": "🦉",
+   "type": "consonne"
+  },
+  "y": {
+   "ecrit": "y",
+   "nom": "le yoyo",
+   "son": "yyy",
+   "histoire": "Le yoyo descend au bout de son fil : « yyy ! »",
+   "geste": "Faire descendre la main.",
+   "emoji": "🪀",
+   "type": "consonne"
+  },
+  "ou": {
+   "ecrit": "ou",
+   "nom": "le loup",
+   "son": "ouuuu",
+   "histoire": "Le loup lève la tête vers la lune et hurle : « ouuuu ! »",
+   "geste": "Mettre les mains en porte-voix.",
+   "emoji": "🐺",
+   "type": "son_compose",
+   "syllabes": [
+    "lou",
+    "mou",
+    "fou",
+    "sou",
+    "nou",
+    "vou",
+    "rou",
+    "pou",
+    "tou",
+    "dou",
+    "bou",
+    "cou",
+    "jou"
+   ]
+  },
+  "ch": {
+   "ecrit": "ch",
+   "nom": "le chat qui dit chut",
+   "son": "chhhh",
+   "histoire": "Le chat pose sa patte sur sa bouche : « chhhut ! » Le bébé dort.",
+   "geste": "Mettre le doigt sur la bouche.",
+   "emoji": "🐱",
+   "type": "son_compose",
+   "syllabes": [
+    "cha",
+    "chi",
+    "cho",
+    "chu",
+    "ché",
+    "chou"
+   ]
+  },
+  "on": {
+   "ecrit": "on",
+   "nom": "le cochon",
+   "son": "on-on",
+   "histoire": "Le cochon cherche à manger et grogne : « on-on-on ! »",
+   "geste": "Pousser le nez en avant comme un groin.",
+   "emoji": "🐷",
+   "type": "son_compose",
+   "syllabes": [
+    "mon",
+    "ton",
+    "son",
+    "bon",
+    "ron",
+    "lon",
+    "pon",
+    "don",
+    "von",
+    "chon"
+   ]
+  },
+  "an": {
+   "ecrit": "an",
+   "nom": "l'éléphant",
+   "son": "annnn",
+   "histoire": "L'éléphant lève sa trompe et barrit : « annnn ! »",
+   "geste": "Faire une trompe avec le bras.",
+   "emoji": "🐘",
+   "type": "son_compose",
+   "syllabes": [
+    "man",
+    "tan",
+    "ran",
+    "lan",
+    "ban",
+    "dan",
+    "fan",
+    "van",
+    "chan"
+   ]
+  },
+  "oi": {
+   "ecrit": "oi",
+   "nom": "le roi",
+   "son": "oi !",
+   "histoire": "Le roi s'écrie : « C'est moi, le roi ! »",
+   "geste": "Poser une couronne imaginaire sur sa tête.",
+   "emoji": "👑",
+   "type": "son_compose",
+   "syllabes": [
+    "moi",
+    "toi",
+    "roi",
+    "loi",
+    "voi",
+    "poi",
+    "noi",
+    "boi",
+    "soi"
+   ]
+  },
+  "in": {
+   "ecrit": "in",
+   "nom": "le lapin",
+   "son": "in-in",
+   "histoire": "Le lapin remue le nez et renifle : « in-in-in ! »",
+   "geste": "Remuer le nez.",
+   "emoji": "🐰",
+   "type": "son_compose",
+   "syllabes": [
+    "lin",
+    "pin",
+    "fin",
+    "vin",
+    "min",
+    "tin",
+    "din",
+    "sin"
+   ]
+  },
+  "eu": {
+   "ecrit": "eu",
+   "nom": "le feu de camp",
+   "son": "euh",
+   "histoire": "Devant le feu de camp, on se demande : « euh… on fait griller quoi ? »",
+   "geste": "Tendre les mains vers un feu imaginaire.",
+   "emoji": "🔥",
+   "type": "son_compose",
+   "syllabes": [
+    "feu",
+    "jeu",
+    "peu",
+    "deu",
+    "meu",
+    "neu",
+    "veu",
+    "leu"
+   ]
+  },
+  "ai": {
+   "ecrit": "ai",
+   "nom": "le balai",
+   "son": "èèè",
+   "histoire": "Le balai frotte le sol : « èèè, èèè ! »",
+   "geste": "Faire semblant de balayer.",
+   "emoji": "🧹",
+   "type": "son_compose",
+   "syllabes": [
+    "lai",
+    "mai",
+    "rai",
+    "vai",
+    "fai",
+    "tai",
+    "bai"
+   ]
+  },
+  "qu": {
+   "ecrit": "qu",
+   "nom": "le requin",
+   "son": "k ! k !",
+   "histoire": "Le requin croque tout ce qu'il trouve : « k ! k ! k ! » Le q ne sort jamais sans son ami le u.",
+   "geste": "Claquer les mains comme une mâchoire.",
+   "emoji": "🦈",
+   "type": "son_compose",
+   "syllabes": [
+    "qua",
+    "qui",
+    "quo",
+    "qué",
+    "quoi",
+    "quin"
+   ]
+  },
+  "gn": {
+   "ecrit": "gn",
+   "nom": "l'araignée",
+   "son": "gnnn",
+   "histoire": "L'araignée grignote sa toile : « gnnn, gnnn ! »",
+   "geste": "Faire marcher les doigts comme des pattes.",
+   "emoji": "🕷️",
+   "type": "son_compose",
+   "syllabes": [
+    "gna",
+    "gni",
+    "gno",
+    "gnon"
+   ]
+  },
+  "au": {
+   "ecrit": "au",
+   "nom": "l'autruche",
+   "son": "oooo",
+   "histoire": "L'autruche sort la tête du sable : « oh ! »",
+   "geste": "Cacher la tête dans les bras, puis la sortir.",
+   "emoji": "🦤",
+   "type": "son_compose",
+   "syllabes": [
+    "lau",
+    "mau",
+    "tau",
+    "pau",
+    "sau",
+    "chau",
+    "fau",
+    "jau"
+   ]
+  },
+  "eau": {
+   "ecrit": "eau",
+   "nom": "le bateau",
+   "son": "oooo",
+   "histoire": "Le bateau glisse sur l'eau : « ooo ! » Trois lettres pour un seul son.",
+   "geste": "Faire onduler la main comme une vague.",
+   "emoji": "⛵",
+   "type": "son_compose",
+   "syllabes": [
+    "beau",
+    "peau",
+    "seau",
+    "veau",
+    "teau",
+    "deau",
+    "reau"
+   ]
+  },
+  "en": {
+   "ecrit": "en",
+   "nom": "le vent dans la tente",
+   "son": "annnn",
+   "histoire": "Le vent souffle dans la tente : « annnn ! » Il fait le même bruit que l'éléphant.",
+   "geste": "Souffler fort.",
+   "emoji": "⛺",
+   "type": "son_compose",
+   "syllabes": [
+    "ten",
+    "den",
+    "ven",
+    "pen",
+    "len",
+    "men"
+   ]
+  },
+  "è": {
+   "ecrit": "è",
+   "nom": "la chèvre",
+   "son": "èèè",
+   "histoire": "La chèvre bêle dans le pré : « mèèè ! »",
+   "geste": "Faire des cornes avec les doigts.",
+   "emoji": "🐐",
+   "type": "voyelle",
+   "syllabes": [
+    "pè",
+    "mè",
+    "lè",
+    "fè",
+    "chè",
+    "vè",
+    "rè"
+   ]
+  },
+  "ê": {
+   "ecrit": "ê",
+   "nom": "la fête",
+   "son": "èèè",
+   "histoire": "À la fête, tout le monde chante : « èèè ! » Le petit chapeau, c'est un chapeau de fête.",
+   "geste": "Faire un chapeau pointu avec les mains.",
+   "emoji": "🎉",
+   "type": "voyelle",
+   "syllabes": [
+    "fê",
+    "tê",
+    "bê",
+    "pê",
+    "rê",
+    "mê"
+   ]
+  },
+  "er": {
+   "ecrit": "er",
+   "nom": "le panier",
+   "son": "éééé",
+   "histoire": "À la fin d'un mot, le panier fait « é ». On ne l'entend que dans les mots.",
+   "geste": "Porter un panier imaginaire.",
+   "emoji": "🧺",
+   "type": "son_contexte",
+   "syllabes": []
+  },
+  "ez": {
+   "ecrit": "ez",
+   "nom": "le nez",
+   "son": "éééé",
+   "histoire": "Le nez éternue : « é… é… atchoum ! »",
+   "geste": "Se pincer le nez.",
+   "emoji": "👃",
+   "type": "son_contexte",
+   "syllabes": []
+  },
+  "s_z": {
+   "ecrit": "s",
+   "nom": "l'abeille sur la rose",
+   "son": "zzzz",
+   "histoire": "Quand le serpent est coincé entre deux voyelles, il chante comme l'abeille : « zzzz ! » (la rose)",
+   "geste": "Faire voler une abeille avec le doigt.",
+   "emoji": "🐝",
+   "type": "son_contexte",
+   "syllabes": []
+  },
+  "c_s": {
+   "ecrit": "c",
+   "nom": "la cerise",
+   "son": "ssss",
+   "histoire": "Devant e ou i, le crocodile ne claque plus : il siffle « ssss » (la cerise).",
+   "geste": "Faire onduler la main.",
+   "emoji": "🍒",
+   "type": "son_contexte",
+   "syllabes": [
+    "ce",
+    "ci",
+    "cé"
+   ]
+  },
+  "g_j": {
+   "ecrit": "g",
+   "nom": "la girafe",
+   "son": "jjjj",
+   "histoire": "Devant e ou i, la grenouille ne saute plus : elle fait « jjjj » (la girafe).",
+   "geste": "Étirer le cou.",
+   "emoji": "🦒",
+   "type": "son_contexte",
+   "syllabes": [
+    "ge",
+    "gi",
+    "gé"
+   ]
+  },
+  "ain": {
+   "ecrit": "ain",
+   "nom": "la main",
+   "son": "in-in",
+   "histoire": "La main fait coucou : « in-in ! » Elle fait le même bruit que le lapin.",
+   "geste": "Faire coucou avec la main.",
+   "emoji": "✋",
+   "type": "son_compose",
+   "syllabes": [
+    "main",
+    "pain",
+    "bain",
+    "nain",
+    "rain",
+    "vain",
+    "tain"
+   ]
+  },
+  "ph": {
+   "ecrit": "ph",
+   "nom": "le phare",
+   "son": "ffff",
+   "histoire": "Le phare souffle sa lumière sur la mer : « ffff ! » Deux lettres qui font comme la fumée.",
+   "geste": "Tourner sur soi comme la lumière du phare.",
+   "emoji": "🗼",
+   "type": "son_compose",
+   "syllabes": [
+    "pha",
+    "phi",
+    "pho",
+    "phé",
+    "phon"
+   ]
+  },
+  "w": {
+   "ecrit": "w",
+   "nom": "le wagon",
+   "son": "vvvv",
+   "histoire": "Le wagon roule sur ses roues : « vvvv ! »",
+   "geste": "Faire tourner les bras comme des roues.",
+   "emoji": "🚃",
+   "type": "consonne",
+   "syllabes": []
+  }
+ },
+ "mots": [
+  [
+   "la",
+   "l.a"
+  ],
+  [
+   "il",
+   "i.l"
+  ],
+  [
+   "ma",
+   "m.a"
+  ],
+  [
+   "va",
+   "v.a"
+  ],
+  [
+   "sa",
+   "s.a"
+  ],
+  [
+   "os",
+   "o.s"
+  ],
+  [
+   "le",
+   "l.e"
+  ],
+  [
+   "je",
+   "j.e"
+  ],
+  [
+   "sol",
+   "s.o.l"
+  ],
+  [
+   "vol",
+   "v.o.l"
+  ],
+  [
+   "fil",
+   "f.i.l"
+  ],
+  [
+   "mal",
+   "m.a.l"
+  ],
+  [
+   "vif",
+   "v.i.f"
+  ],
+  [
+   "lac",
+   "l.a.c"
+  ],
+  [
+   "sac",
+   "s.a.c"
+  ],
+  [
+   "car",
+   "c.a.r"
+  ],
+  [
+   "cri",
+   "c.r.i"
+  ],
+  [
+   "clic",
+   "c.l.i.c"
+  ],
+  [
+   "vrac",
+   "v.r.a.c"
+  ],
+  [
+   "ami",
+   "a-m.i"
+  ],
+  [
+   "lama",
+   "l.a-m.a"
+  ],
+  [
+   "mari",
+   "m.a-r.i"
+  ],
+  [
+   "salami",
+   "s.a-l.a-m.i"
+  ],
+  [
+   "mur",
+   "m.u.r"
+  ],
+  [
+   "sur",
+   "s.u.r"
+  ],
+  [
+   "lu",
+   "l.u"
+  ],
+  [
+   "vu",
+   "v.u"
+  ],
+  [
+   "nu",
+   "n.u"
+  ],
+  [
+   "ému",
+   "é-m.u"
+  ],
+  [
+   "élu",
+   "é-l.u"
+  ],
+  [
+   "vélo",
+   "v.é-l.o"
+  ],
+  [
+   "rame",
+   "r.a-m.(e)"
+  ],
+  [
+   "lame",
+   "l.a-m.(e)"
+  ],
+  [
+   "lune",
+   "l.u-n.(e)"
+  ],
+  [
+   "mule",
+   "m.u-l.(e)"
+  ],
+  [
+   "rire",
+   "r.i-r.(e)"
+  ],
+  [
+   "lire",
+   "l.i-r.(e)"
+  ],
+  [
+   "mine",
+   "m.i-n.(e)"
+  ],
+  [
+   "une",
+   "u-n.(e)"
+  ],
+  [
+   "mamie",
+   "m.a-m.i.(e)"
+  ],
+  [
+   "venir",
+   "v.e-n.i.r"
+  ],
+  [
+   "venu",
+   "v.e-n.u"
+  ],
+  [
+   "menu",
+   "m.e-n.u"
+  ],
+  [
+   "avenue",
+   "a-v.e-n.u.(e)"
+  ],
+  [
+   "renard",
+   "r.e-n.a.r.(d)"
+  ],
+  [
+   "jus",
+   "j.u.(s)"
+  ],
+  [
+   "joli",
+   "j.o-l.i"
+  ],
+  [
+   "jolie",
+   "j.o-l.i.(e)"
+  ],
+  [
+   "juré",
+   "j.u-r.é"
+  ],
+  [
+   "zéro",
+   "z.é-r.o"
+  ],
+  [
+   "zone",
+   "z.o-n.(e)"
+  ],
+  [
+   "zut",
+   "z.u.(t)"
+  ],
+  [
+   "lézard",
+   "l.é-z.a.r.(d)"
+  ],
+  [
+   "animal",
+   "a-n.i-m.a.l"
+  ],
+  [
+   "numéro",
+   "n.u-m.é-r.o"
+  ],
+  [
+   "navire",
+   "n.a-v.i-r.(e)"
+  ],
+  [
+   "farine",
+   "f.a-r.i-n.(e)"
+  ],
+  [
+   "lavé",
+   "l.a-v.é"
+  ],
+  [
+   "salé",
+   "s.a-l.é"
+  ],
+  [
+   "fumé",
+   "f.u-m.é"
+  ],
+  [
+   "ravi",
+   "r.a-v.i"
+  ],
+  [
+   "avalé",
+   "a-v.a-l.é"
+  ],
+  [
+   "fée",
+   "f.é.(e)"
+  ],
+  [
+   "vie",
+   "v.i.(e)"
+  ],
+  [
+   "ruine",
+   "r.u-i-n.(e)"
+  ],
+  [
+   "armure",
+   "a.r-m.u-r.(e)"
+  ],
+  [
+   "énorme",
+   "é-n.o.r-m.(e)"
+  ],
+  [
+   "lilas",
+   "l.i-l.a.(s)"
+  ],
+  [
+   "riz",
+   "r.i.(z)"
+  ],
+  [
+   "nid",
+   "n.i.(d)"
+  ],
+  [
+   "film",
+   "f.i.l.m"
+  ],
+  [
+   "sirop",
+   "s.i-r.o.(p)"
+  ],
+  [
+   "koala",
+   "k.o-a-l.a"
+  ],
+  [
+   "kilo",
+   "k.i-l.o"
+  ],
+  [
+   "moka",
+   "m.o-k.a"
+  ],
+  [
+   "kimono",
+   "k.i-m.o-n.o"
+  ],
+  [
+   "mica",
+   "m.i-c.a"
+  ],
+  [
+   "micro",
+   "m.i-c.r.o"
+  ],
+  [
+   "col",
+   "c.o.l"
+  ],
+  [
+   "colis",
+   "c.o-l.i.(s)"
+  ],
+  [
+   "café",
+   "c.a-f.é"
+  ],
+  [
+   "écu",
+   "é-c.u"
+  ],
+  [
+   "cube",
+   "c.u-b.(e)"
+  ],
+  [
+   "croc",
+   "c.r.o.(c)"
+  ],
+  [
+   "axe",
+   "a.x.(e)"
+  ],
+  [
+   "luxe",
+   "l.u.x.(e)"
+  ],
+  [
+   "fixe",
+   "f.i.x.(e)"
+  ],
+  [
+   "taxi",
+   "t.a-x.i"
+  ],
+  [
+   "boxe",
+   "b.o.x.(e)"
+  ],
+  [
+   "papa",
+   "p.a-p.a"
+  ],
+  [
+   "papi",
+   "p.a-p.i"
+  ],
+  [
+   "pile",
+   "p.i-l.(e)"
+  ],
+  [
+   "pipe",
+   "p.i-p.(e)"
+  ],
+  [
+   "épi",
+   "é-p.i"
+  ],
+  [
+   "puma",
+   "p.u-m.a"
+  ],
+  [
+   "parc",
+   "p.a.r.c"
+  ],
+  [
+   "polar",
+   "p.o-l.a.r"
+  ],
+  [
+   "pilule",
+   "p.i-l.u-l.(e)"
+  ],
+  [
+   "pas",
+   "p.a.(s)"
+  ],
+  [
+   "pot",
+   "p.o.(t)"
+  ],
+  [
+   "tapis",
+   "t.a-p.i.(s)"
+  ],
+  [
+   "tomate",
+   "t.o-m.a-t.(e)"
+  ],
+  [
+   "moto",
+   "m.o-t.o"
+  ],
+  [
+   "tortue",
+   "t.o.r-t.u.(e)"
+  ],
+  [
+   "été",
+   "é-t.é"
+  ],
+  [
+   "métro",
+   "m.é-t.r.o"
+  ],
+  [
+   "total",
+   "t.o-t.a.l"
+  ],
+  [
+   "tulipe",
+   "t.u-l.i-p.(e)"
+  ],
+  [
+   "petit",
+   "p.e-t.i.(t)"
+  ],
+  [
+   "repas",
+   "r.e-p.a.(s)"
+  ],
+  [
+   "actif",
+   "a.c-t.i.f"
+  ],
+  [
+   "mot",
+   "m.o.(t)"
+  ],
+  [
+   "lot",
+   "l.o.(t)"
+  ],
+  [
+   "lit",
+   "l.i.(t)"
+  ],
+  [
+   "rat",
+   "r.a.(t)"
+  ],
+  [
+   "ta",
+   "t.a"
+  ],
+  [
+   "nos",
+   "n.o.(s)"
+  ],
+  [
+   "vos",
+   "v.o.(s)"
+  ],
+  [
+   "cas",
+   "c.a.(s)"
+  ],
+  [
+   "dodo",
+   "d.o-d.o"
+  ],
+  [
+   "midi",
+   "m.i-d.i"
+  ],
+  [
+   "domino",
+   "d.o-m.i-n.o"
+  ],
+  [
+   "malade",
+   "m.a-l.a-d.(e)"
+  ],
+  [
+   "salade",
+   "s.a-l.a-d.(e)"
+  ],
+  [
+   "samedi",
+   "s.a-m.e-d.i"
+  ],
+  [
+   "radis",
+   "r.a-d.i.(s)"
+  ],
+  [
+   "dur",
+   "d.u.r"
+  ],
+  [
+   "date",
+   "d.a-t.(e)"
+  ],
+  [
+   "demi",
+   "d.e-m.i"
+  ],
+  [
+   "idée",
+   "i-d.é.(e)"
+  ],
+  [
+   "dos",
+   "d.o.(s)"
+  ],
+  [
+   "judo",
+   "j.u-d.o"
+  ],
+  [
+   "bébé",
+   "b.é-b.é"
+  ],
+  [
+   "bol",
+   "b.o.l"
+  ],
+  [
+   "bus",
+   "b.u.s"
+  ],
+  [
+   "banane",
+   "b.a-n.a-n.(e)"
+  ],
+  [
+   "robot",
+   "r.o-b.o.(t)"
+  ],
+  [
+   "tabac",
+   "t.a-b.a.(c)"
+  ],
+  [
+   "bravo",
+   "b.r.a-v.o"
+  ],
+  [
+   "abri",
+   "a-b.r.i"
+  ],
+  [
+   "lavabo",
+   "l.a-v.a-b.o"
+  ],
+  [
+   "zébu",
+   "z.é-b.u"
+  ],
+  [
+   "gala",
+   "g.a-l.a"
+  ],
+  [
+   "gare",
+   "g.a-r.(e)"
+  ],
+  [
+   "légume",
+   "l.é-g.u-m.(e)"
+  ],
+  [
+   "figure",
+   "f.i-g.u-r.(e)"
+  ],
+  [
+   "gris",
+   "g.r.i.(s)"
+  ],
+  [
+   "tigre",
+   "t.i-g.r.(e)"
+  ],
+  [
+   "gaz",
+   "g.a.z"
+  ],
+  [
+   "zigzag",
+   "z.i.g-z.a.g"
+  ],
+  [
+   "hamac",
+   "h.a-m.a.c"
+  ],
+  [
+   "habit",
+   "h.a-b.i.(t)"
+  ],
+  [
+   "humide",
+   "h.u-m.i-d.(e)"
+  ],
+  [
+   "yoga",
+   "y.o-g.a"
+  ],
+  [
+   "yoyo",
+   "y.o-y.o"
+  ],
+  [
+   "kayak",
+   "k.a-y.a.k"
+  ],
+  [
+   "loup",
+   "l.ou.(p)"
+  ],
+  [
+   "mou",
+   "m.ou"
+  ],
+  [
+   "fou",
+   "f.ou"
+  ],
+  [
+   "cou",
+   "c.ou"
+  ],
+  [
+   "poule",
+   "p.ou-l.(e)"
+  ],
+  [
+   "roue",
+   "r.ou.(e)"
+  ],
+  [
+   "boule",
+   "b.ou-l.(e)"
+  ],
+  [
+   "route",
+   "r.ou-t.(e)"
+  ],
+  [
+   "soupe",
+   "s.ou-p.(e)"
+  ],
+  [
+   "poupée",
+   "p.ou-p.é.(e)"
+  ],
+  [
+   "hibou",
+   "h.i-b.ou"
+  ],
+  [
+   "minou",
+   "m.i-n.ou"
+  ],
+  [
+   "journal",
+   "j.ou.r-n.a.l"
+  ],
+  [
+   "tout",
+   "t.ou.(t)"
+  ],
+  [
+   "vous",
+   "v.ou.(s)"
+  ],
+  [
+   "nous",
+   "n.ou.(s)"
+  ],
+  [
+   "sous",
+   "s.ou.(s)"
+  ],
+  [
+   "douze",
+   "d.ou-z.(e)"
+  ],
+  [
+   "joue",
+   "j.ou.(e)"
+  ],
+  [
+   "doux",
+   "d.ou.(x)"
+  ],
+  [
+   "loupe",
+   "l.ou-p.(e)"
+  ],
+  [
+   "tour",
+   "t.ou.r"
+  ],
+  [
+   "four",
+   "f.ou.r"
+  ],
+  [
+   "lourd",
+   "l.ou.r.(d)"
+  ],
+  [
+   "bijou",
+   "b.i-j.ou"
+  ],
+  [
+   "kangourou",
+   "k.an-g.ou-r.ou"
+  ],
+  [
+   "pou",
+   "p.ou"
+  ],
+  [
+   "chat",
+   "ch.a.(t)"
+  ],
+  [
+   "chou",
+   "ch.ou"
+  ],
+  [
+   "niche",
+   "n.i-ch.(e)"
+  ],
+  [
+   "vache",
+   "v.a-ch.(e)"
+  ],
+  [
+   "bouche",
+   "b.ou-ch.(e)"
+  ],
+  [
+   "cheval",
+   "ch.e-v.a.l"
+  ],
+  [
+   "riche",
+   "r.i-ch.(e)"
+  ],
+  [
+   "chemin",
+   "ch.e-m.in"
+  ],
+  [
+   "chocolat",
+   "ch.o-c.o-l.a.(t)"
+  ],
+  [
+   "tache",
+   "t.a-ch.(e)"
+  ],
+  [
+   "mouche",
+   "m.ou-ch.(e)"
+  ],
+  [
+   "chute",
+   "ch.u-t.(e)"
+  ],
+  [
+   "marche",
+   "m.a.r-ch.(e)"
+  ],
+  [
+   "ruche",
+   "r.u-ch.(e)"
+  ],
+  [
+   "char",
+   "ch.a.r"
+  ],
+  [
+   "bon",
+   "b.on"
+  ],
+  [
+   "mon",
+   "m.on"
+  ],
+  [
+   "ton",
+   "t.on"
+  ],
+  [
+   "son",
+   "s.on"
+  ],
+  [
+   "pont",
+   "p.on.(t)"
+  ],
+  [
+   "mont",
+   "m.on.(t)"
+  ],
+  [
+   "rond",
+   "r.on.(d)"
+  ],
+  [
+   "mouton",
+   "m.ou-t.on"
+  ],
+  [
+   "bonbon",
+   "b.on-b.on"
+  ],
+  [
+   "savon",
+   "s.a-v.on"
+  ],
+  [
+   "melon",
+   "m.e-l.on"
+  ],
+  [
+   "carton",
+   "c.a.r-t.on"
+  ],
+  [
+   "dragon",
+   "d.r.a-g.on"
+  ],
+  [
+   "lion",
+   "l.i-on"
+  ],
+  [
+   "avion",
+   "a-v.i-on"
+  ],
+  [
+   "ongle",
+   "on-g.l.(e)"
+  ],
+  [
+   "pantalon",
+   "p.an-t.a-l.on"
+  ],
+  [
+   "long",
+   "l.on.(g)"
+  ],
+  [
+   "monde",
+   "m.on-d.(e)"
+  ],
+  [
+   "ronde",
+   "r.on-d.(e)"
+  ],
+  [
+   "onze",
+   "on-z.(e)"
+  ],
+  [
+   "chaton",
+   "ch.a-t.on"
+  ],
+  [
+   "cochon",
+   "c.o-ch.on"
+  ],
+  [
+   "bouton",
+   "b.ou-t.on"
+  ],
+  [
+   "maman",
+   "m.a-m.an"
+  ],
+  [
+   "banc",
+   "b.an.(c)"
+  ],
+  [
+   "blanc",
+   "b.l.an.(c)"
+  ],
+  [
+   "dans",
+   "d.an.(s)"
+  ],
+  [
+   "sans",
+   "s.an.(s)"
+  ],
+  [
+   "tant",
+   "t.an.(t)"
+  ],
+  [
+   "chant",
+   "ch.an.(t)"
+  ],
+  [
+   "danse",
+   "d.an-s.(e)"
+  ],
+  [
+   "ruban",
+   "r.u-b.an"
+  ],
+  [
+   "grand",
+   "g.r.an.(d)"
+  ],
+  [
+   "gant",
+   "g.an.(t)"
+  ],
+  [
+   "volcan",
+   "v.o.l-c.an"
+  ],
+  [
+   "plante",
+   "p.l.an-t.(e)"
+  ],
+  [
+   "tante",
+   "t.an-t.(e)"
+  ],
+  [
+   "marchand",
+   "m.a.r-ch.an.(d)"
+  ],
+  [
+   "pélican",
+   "p.é-l.i-c.an"
+  ],
+  [
+   "toucan",
+   "t.ou-c.an"
+  ],
+  [
+   "roi",
+   "r.oi"
+  ],
+  [
+   "moi",
+   "m.oi"
+  ],
+  [
+   "toi",
+   "t.oi"
+  ],
+  [
+   "loi",
+   "l.oi"
+  ],
+  [
+   "poire",
+   "p.oi-r.(e)"
+  ],
+  [
+   "noir",
+   "n.oi.r"
+  ],
+  [
+   "voir",
+   "v.oi.r"
+  ],
+  [
+   "boire",
+   "b.oi-r.(e)"
+  ],
+  [
+   "soir",
+   "s.oi.r"
+  ],
+  [
+   "étoile",
+   "é-t.oi-l.(e)"
+  ],
+  [
+   "voiture",
+   "v.oi-t.u-r.(e)"
+  ],
+  [
+   "mouchoir",
+   "m.ou-ch.oi.r"
+  ],
+  [
+   "armoire",
+   "a.r-m.oi-r.(e)"
+  ],
+  [
+   "bois",
+   "b.oi.(s)"
+  ],
+  [
+   "trois",
+   "t.r.oi.(s)"
+  ],
+  [
+   "poivre",
+   "p.oi-v.r.(e)"
+  ],
+  [
+   "oie",
+   "oi.(e)"
+  ],
+  [
+   "lapin",
+   "l.a-p.in"
+  ],
+  [
+   "vin",
+   "v.in"
+  ],
+  [
+   "fin",
+   "f.in"
+  ],
+  [
+   "pin",
+   "p.in"
+  ],
+  [
+   "lin",
+   "l.in"
+  ],
+  [
+   "matin",
+   "m.a-t.in"
+  ],
+  [
+   "sapin",
+   "s.a-p.in"
+  ],
+  [
+   "jardin",
+   "j.a.r-d.in"
+  ],
+  [
+   "dindon",
+   "d.in-d.on"
+  ],
+  [
+   "moulin",
+   "m.ou-l.in"
+  ],
+  [
+   "patin",
+   "p.a-t.in"
+  ],
+  [
+   "lutin",
+   "l.u-t.in"
+  ],
+  [
+   "marin",
+   "m.a-r.in"
+  ],
+  [
+   "vit",
+   "v.i.(t)"
+  ],
+  [
+   "feu",
+   "f.eu"
+  ],
+  [
+   "jeu",
+   "j.eu"
+  ],
+  [
+   "peu",
+   "p.eu"
+  ],
+  [
+   "bleu",
+   "b.l.eu"
+  ],
+  [
+   "deux",
+   "d.eu.(x)"
+  ],
+  [
+   "cheveu",
+   "ch.e-v.eu"
+  ],
+  [
+   "neveu",
+   "n.e-v.eu"
+  ],
+  [
+   "jeudi",
+   "j.eu-d.i"
+  ],
+  [
+   "fleur",
+   "f.l.eu.r"
+  ],
+  [
+   "peur",
+   "p.eu.r"
+  ],
+  [
+   "heure",
+   "h.eu-r.(e)"
+  ],
+  [
+   "meuble",
+   "m.eu-b.l.(e)"
+  ],
+  [
+   "pneu",
+   "p.n.eu"
+  ],
+  [
+   "lait",
+   "l.ai.(t)"
+  ],
+  [
+   "mai",
+   "m.ai"
+  ],
+  [
+   "vrai",
+   "v.r.ai"
+  ],
+  [
+   "fait",
+   "f.ai.(t)"
+  ],
+  [
+   "balai",
+   "b.a-l.ai"
+  ],
+  [
+   "aile",
+   "ai-l.(e)"
+  ],
+  [
+   "graine",
+   "g.r.ai-n.(e)"
+  ],
+  [
+   "semaine",
+   "s.e-m.ai-n.(e)"
+  ],
+  [
+   "laine",
+   "l.ai-n.(e)"
+  ],
+  [
+   "marais",
+   "m.a-r.ai.(s)"
+  ],
+  [
+   "palais",
+   "p.a-l.ai.(s)"
+  ],
+  [
+   "qui",
+   "qu.i"
+  ],
+  [
+   "quatre",
+   "qu.a-t.r.(e)"
+  ],
+  [
+   "requin",
+   "r.e-qu.in"
+  ],
+  [
+   "quai",
+   "qu.ai"
+  ],
+  [
+   "banque",
+   "b.an-qu.(e)"
+  ],
+  [
+   "coquin",
+   "c.o-qu.in"
+  ],
+  [
+   "quoi",
+   "qu.oi"
+  ],
+  [
+   "casque",
+   "c.a.s-qu.(e)"
+  ],
+  [
+   "masque",
+   "m.a.s-qu.(e)"
+  ],
+  [
+   "disque",
+   "d.i.s-qu.(e)"
+  ],
+  [
+   "liquide",
+   "l.i-qu.i-d.(e)"
+  ],
+  [
+   "équipe",
+   "é-qu.i-p.(e)"
+  ],
+  [
+   "ligne",
+   "l.i-gn.(e)"
+  ],
+  [
+   "vigne",
+   "v.i-gn.(e)"
+  ],
+  [
+   "signe",
+   "s.i-gn.(e)"
+  ],
+  [
+   "montagne",
+   "m.on-t.a-gn.(e)"
+  ],
+  [
+   "signal",
+   "s.i-gn.a.l"
+  ],
+  [
+   "araignée",
+   "a-r.ai-gn.é.(e)"
+  ],
+  [
+   "magnifique",
+   "m.a-gn.i-f.i-qu.(e)"
+  ],
+  [
+   "auto",
+   "au-t.o"
+  ],
+  [
+   "chaud",
+   "ch.au.(d)"
+  ],
+  [
+   "jaune",
+   "j.au-n.(e)"
+  ],
+  [
+   "taupe",
+   "t.au-p.(e)"
+  ],
+  [
+   "saute",
+   "s.au-t.(e)"
+  ],
+  [
+   "épaule",
+   "é-p.au-l.(e)"
+  ],
+  [
+   "faute",
+   "f.au-t.(e)"
+  ],
+  [
+   "haut",
+   "h.au.(t)"
+  ],
+  [
+   "autruche",
+   "au-t.r.u-ch.(e)"
+  ],
+  [
+   "gauche",
+   "g.au-ch.(e)"
+  ],
+  [
+   "eau",
+   "eau"
+  ],
+  [
+   "beau",
+   "b.eau"
+  ],
+  [
+   "peau",
+   "p.eau"
+  ],
+  [
+   "seau",
+   "s.eau"
+  ],
+  [
+   "veau",
+   "v.eau"
+  ],
+  [
+   "bateau",
+   "b.a-t.eau"
+  ],
+  [
+   "cadeau",
+   "c.a-d.eau"
+  ],
+  [
+   "rideau",
+   "r.i-d.eau"
+  ],
+  [
+   "chapeau",
+   "ch.a-p.eau"
+  ],
+  [
+   "marteau",
+   "m.a.r-t.eau"
+  ],
+  [
+   "poteau",
+   "p.o-t.eau"
+  ],
+  [
+   "tableau",
+   "t.a-b.l.eau"
+  ],
+  [
+   "corbeau",
+   "c.o.r-b.eau"
+  ],
+  [
+   "agneau",
+   "a-gn.eau"
+  ],
+  [
+   "enfant",
+   "en-f.an.(t)"
+  ],
+  [
+   "dent",
+   "d.en.(t)"
+  ],
+  [
+   "vent",
+   "v.en.(t)"
+  ],
+  [
+   "lent",
+   "l.en.(t)"
+  ],
+  [
+   "pendule",
+   "p.en-d.u-l.(e)"
+  ],
+  [
+   "tente",
+   "t.en-t.(e)"
+  ],
+  [
+   "menton",
+   "m.en-t.on"
+  ],
+  [
+   "souvent",
+   "s.ou-v.en.(t)"
+  ],
+  [
+   "content",
+   "c.on-t.en.(t)"
+  ],
+  [
+   "pente",
+   "p.en-t.(e)"
+  ],
+  [
+   "dentiste",
+   "d.en-t.i.s-t.(e)"
+  ],
+  [
+   "mentir",
+   "m.en-t.i.r"
+  ],
+  [
+   "père",
+   "p.è-r.(e)"
+  ],
+  [
+   "mère",
+   "m.è-r.(e)"
+  ],
+  [
+   "frère",
+   "f.r.è-r.(e)"
+  ],
+  [
+   "chèvre",
+   "ch.è-v.r.(e)"
+  ],
+  [
+   "zèbre",
+   "z.è-b.r.(e)"
+  ],
+  [
+   "lèvre",
+   "l.è-v.r.(e)"
+  ],
+  [
+   "flèche",
+   "f.l.è-ch.(e)"
+  ],
+  [
+   "crème",
+   "c.r.è-m.(e)"
+  ],
+  [
+   "fève",
+   "f.è-v.(e)"
+  ],
+  [
+   "règle",
+   "r.è-g.l.(e)"
+  ],
+  [
+   "rivière",
+   "r.i-v.i.è-r.(e)"
+  ],
+  [
+   "fête",
+   "f.ê-t.(e)"
+  ],
+  [
+   "tête",
+   "t.ê-t.(e)"
+  ],
+  [
+   "bête",
+   "b.ê-t.(e)"
+  ],
+  [
+   "forêt",
+   "f.o-r.ê.(t)"
+  ],
+  [
+   "rêve",
+   "r.ê-v.(e)"
+  ],
+  [
+   "pêche",
+   "p.ê-ch.(e)"
+  ],
+  [
+   "crêpe",
+   "c.r.ê-p.(e)"
+  ],
+  [
+   "fenêtre",
+   "f.e-n.ê-t.r.(e)"
+  ],
+  [
+   "même",
+   "m.ê-m.(e)"
+  ],
+  [
+   "rocher",
+   "r.o-ch.er"
+  ],
+  [
+   "danser",
+   "d.an-s.er"
+  ],
+  [
+   "jouer",
+   "j.ou-er"
+  ],
+  [
+   "parler",
+   "p.a.r-l.er"
+  ],
+  [
+   "sauter",
+   "s.au-t.er"
+  ],
+  [
+   "chanter",
+   "ch.an-t.er"
+  ],
+  [
+   "laver",
+   "l.a-v.er"
+  ],
+  [
+   "plancher",
+   "p.l.an-ch.er"
+  ],
+  [
+   "panier",
+   "p.a-n.i-er"
+  ],
+  [
+   "papier",
+   "p.a-p.i-er"
+  ],
+  [
+   "tablier",
+   "t.a-b.l.i-er"
+  ],
+  [
+   "écolier",
+   "é-c.o-l.i-er"
+  ],
+  [
+   "gagner",
+   "g.a-gn.er"
+  ],
+  [
+   "nez",
+   "n.ez"
+  ],
+  [
+   "chez",
+   "ch.ez"
+  ],
+  [
+   "venez",
+   "v.e-n.ez"
+  ],
+  [
+   "dansez",
+   "d.an-s.ez"
+  ],
+  [
+   "parlez",
+   "p.a.r-l.ez"
+  ],
+  [
+   "sautez",
+   "s.au-t.ez"
+  ],
+  [
+   "chantez",
+   "ch.an-t.ez"
+  ],
+  [
+   "rose",
+   "r.o-s_z.(e)"
+  ],
+  [
+   "vase",
+   "v.a-s_z.(e)"
+  ],
+  [
+   "maison",
+   "m.ai-s_z.on"
+  ],
+  [
+   "chaise",
+   "ch.ai-s_z.(e)"
+  ],
+  [
+   "fraise",
+   "f.r.ai-s_z.(e)"
+  ],
+  [
+   "musique",
+   "m.u-s_z.i-qu.(e)"
+  ],
+  [
+   "usine",
+   "u-s_z.i-n.(e)"
+  ],
+  [
+   "ruse",
+   "r.u-s_z.(e)"
+  ],
+  [
+   "rusé",
+   "r.u-s_z.é"
+  ],
+  [
+   "raisin",
+   "r.ai-s_z.in"
+  ],
+  [
+   "valise",
+   "v.a-l.i-s_z.(e)"
+  ],
+  [
+   "cousin",
+   "c.ou-s_z.in"
+  ],
+  [
+   "poison",
+   "p.oi-s_z.on"
+  ],
+  [
+   "blouse",
+   "b.l.ou-s_z.(e)"
+  ],
+  [
+   "chemise",
+   "ch.e-m.i-s_z.(e)"
+  ],
+  [
+   "église",
+   "é-g.l.i-s_z.(e)"
+  ],
+  [
+   "oiseau",
+   "oi-s_z.eau"
+  ],
+  [
+   "cinéma",
+   "c_s.i-n.é-m.a"
+  ],
+  [
+   "citron",
+   "c_s.i-t.r.on"
+  ],
+  [
+   "facile",
+   "f.a-c_s.i-l.(e)"
+  ],
+  [
+   "police",
+   "p.o-l.i-c_s.(e)"
+  ],
+  [
+   "puce",
+   "p.u-c_s.(e)"
+  ],
+  [
+   "sauce",
+   "s.au-c_s.(e)"
+  ],
+  [
+   "glace",
+   "g.l.a-c_s.(e)"
+  ],
+  [
+   "cirque",
+   "c_s.i.r-qu.(e)"
+  ],
+  [
+   "ceci",
+   "c_s.e-c_s.i"
+  ],
+  [
+   "cil",
+   "c_s.i.l"
+  ],
+  [
+   "place",
+   "p.l.a-c_s.(e)"
+  ],
+  [
+   "douce",
+   "d.ou-c_s.(e)"
+  ],
+  [
+   "pouce",
+   "p.ou-c_s.(e)"
+  ],
+  [
+   "cerise",
+   "c_s.e-r.i-s_z.(e)"
+  ],
+  [
+   "girafe",
+   "g_j.i-r.a-f.(e)"
+  ],
+  [
+   "image",
+   "i-m.a-g_j.(e)"
+  ],
+  [
+   "page",
+   "p.a-g_j.(e)"
+  ],
+  [
+   "plage",
+   "p.l.a-g_j.(e)"
+  ],
+  [
+   "orange",
+   "o-r.an-g_j.(e)"
+  ],
+  [
+   "manger",
+   "m.an-g_j.er"
+  ],
+  [
+   "genou",
+   "g_j.e-n.ou"
+  ],
+  [
+   "garage",
+   "g.a-r.a-g_j.(e)"
+  ],
+  [
+   "magie",
+   "m.a-g_j.i.(e)"
+  ],
+  [
+   "rouge",
+   "r.ou-g_j.(e)"
+  ],
+  [
+   "bougie",
+   "b.ou-g_j.i.(e)"
+  ],
+  [
+   "nuage",
+   "n.u-a-g_j.(e)"
+  ],
+  [
+   "fromage",
+   "f.r.o-m.a-g_j.(e)"
+  ],
+  [
+   "luge",
+   "l.u-g_j.(e)"
+  ],
+  [
+   "tige",
+   "t.i-g_j.(e)"
+  ],
+  [
+   "main",
+   "m.ain"
+  ],
+  [
+   "pain",
+   "p.ain"
+  ],
+  [
+   "bain",
+   "b.ain"
+  ],
+  [
+   "train",
+   "t.r.ain"
+  ],
+  [
+   "nain",
+   "n.ain"
+  ],
+  [
+   "demain",
+   "d.e-m.ain"
+  ],
+  [
+   "copain",
+   "c.o-p.ain"
+  ],
+  [
+   "poulain",
+   "p.ou-l.ain"
+  ],
+  [
+   "vilain",
+   "v.i-l.ain"
+  ],
+  [
+   "photo",
+   "ph.o-t.o"
+  ],
+  [
+   "phare",
+   "ph.a-r.(e)"
+  ],
+  [
+   "dauphin",
+   "d.au-ph.in"
+  ],
+  [
+   "éléphant",
+   "é-l.é-ph.an.(t)"
+  ],
+  [
+   "phoque",
+   "ph.o-qu.(e)"
+  ],
+  [
+   "téléphone",
+   "t.é-l.é-ph.o-n.(e)"
+  ],
+  [
+   "siphon",
+   "s.i-ph.on"
+  ],
+  [
+   "wagon",
+   "w.a-g.on"
+  ]
+ ],
+ "paires_pieges": [
+  {
+   "son": "ou",
+   "mots": [
+    [
+     "mot",
+     "mou"
+    ],
+    [
+     "pot",
+     "pou"
+    ],
+    [
+     "nos",
+     "nous"
+    ],
+    [
+     "vos",
+     "vous"
+    ]
+   ]
+  },
+  {
+   "son": "ch",
+   "mots": [
+    [
+     "cas",
+     "chat"
+    ],
+    [
+     "cou",
+     "chou"
+    ],
+    [
+     "car",
+     "char"
+    ]
+   ]
+  },
+  {
+   "son": "on",
+   "mots": [
+    [
+     "mot",
+     "mont"
+    ],
+    [
+     "pot",
+     "pont"
+    ]
+   ]
+  },
+  {
+   "son": "an",
+   "mots": [
+    [
+     "ta",
+     "tant"
+    ],
+    [
+     "sa",
+     "sans"
+    ]
+   ]
+  },
+  {
+   "son": "oi",
+   "mots": [
+    [
+     "lot",
+     "loi"
+    ],
+    [
+     "mot",
+     "moi"
+    ]
+   ]
+  },
+  {
+   "son": "in",
+   "mots": [
+    [
+     "lit",
+     "lin"
+    ],
+    [
+     "vit",
+     "vin"
+    ]
+   ]
+  }
+ ],
+ "regles": {
+  "acquis_depart": [
+   "a",
+   "i",
+   "o",
+   "r",
+   "s",
+   "f",
+   "l",
+   "v",
+   "c",
+   "k",
+   "x"
+  ],
+  "lettre_du_jour_depart": "m",
+  "voyelles_pour_syllabes": [
+   "a",
+   "i",
+   "o",
+   "u",
+   "é",
+   "e"
+  ],
+  "syllabes_lettre_simple": "Pour une consonne simple sans liste 'syllabes' : consonne + chaque voyelle connue de 'voyelles_pour_syllabes'. Pour une voyelle : chaque consonne simple connue + la voyelle. Interdit : c ou g suivis de e, i, é (ils changent de son) ; h et y ne génèrent pas de syllabes.",
+  "syllabes_liste_vide": "Liste 'syllabes' vide : ce son n'existe qu'à l'intérieur des mots. La séance passe directement aux mots et l'étoile 2 s'obtient avec la chasse au son.",
+  "mot_lisible": "Un mot est lisible si tous ses graphèmes NON muets sont appris ou sont la lettre du jour. Les lettres muettes (entre parenthèses) n'ont aucune condition.",
+  "etoile_1": "Reconnaissance : graphème trouvé 'toute seule' (sans indice) en révision ou en séance sur au moins 2 jours différents.",
+  "etoile_2": "Syllabes : au moins 4 syllabes contenant le graphème marquées 'Elle a lu' (cumulé). Si la liste de syllabes est vide : 3 chasses au son réussies.",
+  "etoile_3": "Mots : au moins 6 mots contenant le graphème marqués 'Elle a lu' (cumulé).",
+  "etoile_ternie": "L'étoile 1 se ternit quand le graphème est 'Pas trouvé' en révision. Elle redevient brillante après 2 réussites 'toute seule' de suite. Une étoile ternie compte quand même pour ouvrir les niveaux : on ne reverrouille jamais rien.",
+  "ouverture_niveau": "Dans un monde, un niveau s'ouvre quand le niveau précédent a au moins 2 étoiles OU a été validé par le parent. Le premier niveau d'un monde ouvert est ouvert.",
+  "ouverture_monde": "Le monde N+1 s'ouvre quand le monde N totalise au moins 60 % de ses étoiles possibles (3 par graphème), étoiles ternies comprises. Le monde 1 est ouvert d'emblée.",
+  "acquis_importes": "Les graphèmes appris au départ ou importés d'une sauvegarde reçoivent 3 étoiles.",
+  "validation": "Seul le parent fait passer un graphème à 'appris' (bouton en fin de séance ou dans la carte). Le bouton est mis en avant (vert) quand le graphème a les étoiles 1 et 2.",
+  "lettre_du_jour": "Le premier graphème ouvert et non appris, dans l'ordre des mondes puis des niveaux. Le parent peut en choisir un autre parmi les niveaux ouverts.",
+  "couleur_qui_s_efface": "Dans les mots, le graphème du jour s'affiche en couleur vive. Après son étoile 3, il s'affiche comme les autres. Les graphèmes de plusieurs lettres gardent toujours un petit arc dessous qui relie leurs lettres.",
+  "revision_ponderee": "Comme la v2 : score 0 à 5 par graphème, poids de tirage = 6 - score ; 'toute seule' +1, 'pas trouvé' -1, 'avec l'indice' inchangé."
+ },
+ "tests": [
+  {
+   "cas": "Avec acquis_depart + m appris : 'lama', 'rame' et 'sirop' sont lisibles ; 'loup', 'chat' et 'rose' ne le sont pas."
+  },
+  {
+   "cas": "Avec acquis_depart + m, p, t, ou : 'loup' et 'poule' sont lisibles, 'chat' ne l'est pas."
+  },
+  {
+   "cas": "'rose' n'est jamais lisible tant que s_z n'est pas appris, même si s, o et e le sont."
+  },
+  {
+   "cas": "Décomposition de 'chocolat' : graphèmes [ch,o,c,o,l,a,(t)], syllabes affichées cho / co / lat avec t en gris."
+  },
+  {
+   "cas": "Monde 1 = 15 graphèmes = 45 étoiles ; le monde 2 s'ouvre à 27 étoiles."
+  },
+  {
+   "cas": "Monde 3 = 10 graphèmes = 30 étoiles ; le monde 4 s'ouvre à 18 étoiles."
+  },
+  {
+   "cas": "Un graphème 'Pas trouvé' perd l'éclat de son étoile 1 mais le niveau suivant reste ouvert."
+  },
+  {
+   "cas": "Syllabes générées pour c avec a, i, o, u, é, e connus : ca, co, cu seulement."
+  }
+ ]
+}

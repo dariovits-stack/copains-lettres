@@ -1,0 +1,90 @@
+@import "@fontsource/andika";
+@import "@fontsource/baloo-2";
+
+:root {
+  font-family: "Andika", sans-serif;
+  color: #343247;
+  background: #fff7e8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button {
+  min-height: 56px;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 1rem;
+  background: #f5cc75;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.1rem;
+  text-transform: lowercase;
+}
+
+button:hover,
+button[aria-current="page"] {
+  background: #efad51;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem;
+}
+
+.app-header {
+  text-align: center;
+}
+
+.app-kicker {
+  margin: 0;
+  color: #796c87;
+  font-size: 1rem;
+}
+
+h1 {
+  margin: 0.25rem 0 1.5rem;
+  font-family: "Baloo 2", sans-serif;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-transform: lowercase;
+}
+
+.screen {
+  display: grid;
+  width: min(100%, 56rem);
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  padding: 1rem 0 2rem;
+}
+
+.screen-links {
+  display: grid;
+  width: min(100%, 36rem);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.bottom-nav {
+  display: flex;
+  width: min(100%, 72rem);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: 1rem;
+}

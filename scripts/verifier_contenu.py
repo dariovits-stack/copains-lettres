@@ -1,5 +1,7 @@
-import json,re,sys
-d=json.load(open("/mnt/user-data/outputs/contenu.json"))
+import json
+from pathlib import Path
+
+d = json.loads((Path(__file__).resolve().parents[1] / "contenu.json").read_text())
 G=d["graphemes"]; erreurs=[]
 mondes_ids=[g for m in d["mondes"] for g in m["graphemes"]]
 for g in mondes_ids:
