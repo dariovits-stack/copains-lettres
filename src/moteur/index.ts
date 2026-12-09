@@ -29,6 +29,23 @@ export interface Decomposition {
   recollementValide: boolean;
 }
 
+export interface MotPourLecture {
+  mot: string;
+  syllabes: string[];
+  graphèmes: string[];
+}
+
+export interface SyllabePourLecture {
+  syllabe: string;
+  graphèmes: GraphemeId[];
+}
+
+export interface SeanceDuJour {
+  revisions: GraphemeId[];
+  syllabes: string[];
+  mots: MotPourLecture[];
+}
+
 export interface EtatGraphheme {
   etoiles?: number;
   etoile1?: boolean;
@@ -168,6 +185,31 @@ export function motLisible(
   });
 }
 
+export function motsLisibles(
+  appris: readonly GraphemeId[],
+  duJour: GraphemeId,
+): MotPourLecture[] {
+  return contenu.mots.flatMap(([mot]) => {
+    if (!motLisible(mot, appris, duJour)) return [];
+    const decomposition = decomposer(mot);
+    return [{
+      mot,
+      syllabes: decomposition.syllabes,
+      graphèmes: decomposition.graphèmes,
+    }];
+  });
+}
+
+export function motsLisiblesAvecGraphème(
+  appris: readonly GraphemeId[],
+  duJour: GraphemeId,
+  grapheme: GraphemeId,
+): MotPourLecture[] {
+  return motsLisibles(appris, duJour).filter(({ graphèmes }) =>
+    graphèmes.includes(grapheme),
+  );
+}
+
 export function syllabesDe(
   grapheme: GraphemeId,
   appris: readonly GraphemeId[],
@@ -211,6 +253,60 @@ export function syllabesDe(
     })
     .map((voyelle) => `${ecrit}${voyelle}`)
     .sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+export function graphèmesDeSyllabe(
+  syllabe: string,
+  grapheme: GraphemeId,
+): GraphemeId[] {
+  const ecrit = contenu.graphemes[grapheme]?.ecrit;
+  if (!ecrit || syllabe === ecrit) return [grapheme];
+  const autreGraphème = (reste: string): GraphemeId =>
+    Object.entries(contenu.graphemes).find(
+      ([id, data]) => id !== grapheme && data.ecrit === reste,
+    )?.[0] ?? reste;
+
+  if (syllabe.startsWith(ecrit)) {
+    return [grapheme, autreGraphème(syllabe.slice(ecrit.length))];
+  }
+  if (syllabe.endsWith(ecrit)) {
+    return [autreGraphème(syllabe.slice(0, -ecrit.length)), grapheme];
+  }
+  return [syllabe];
+}
+
+export function syllabesLisibles(
+  appris: readonly GraphemeId[],
+): SyllabePourLecture[] {
+  const syllabes = new Map<string, SyllabePourLecture>();
+  for (const grapheme of appris) {
+    for (const syllabe of syllabesDe(grapheme, appris)) {
+      if (!syllabes.has(syllabe)) {
+        syllabes.set(syllabe, {
+          syllabe,
+          graphèmes: graphèmesDeSyllabe(syllabe, grapheme),
+        });
+      }
+    }
+  }
+  return [...syllabes.values()];
+}
+
+export function marquerLecture(
+  etats: Record<GraphemeId, EtatGraphheme>,
+  graphèmes: readonly GraphemeId[],
+  type: "syllabesLues" | "motsLus",
+): Record<GraphemeId, EtatGraphheme> {
+  const suivants = { ...etats };
+  for (const grapheme of new Set(graphèmes)) {
+    if (grapheme.startsWith("(") && grapheme.endsWith(")")) continue;
+    const etat = suivants[grapheme] ?? {};
+    suivants[grapheme] = {
+      ...etat,
+      [type]: (etat[type] ?? 0) + 1,
+    };
+  }
+  return suivants;
 }
 
 export function etoilesGraphème(
@@ -260,6 +356,7 @@ export function mettreAJourEtoile1(
   etat: EtatGraphheme,
   resultat: "toute seule" | "avec l'indice" | "pas trouvé",
   jour?: string,
+  contexte: "revision" | "seance" = "revision",
 ): EtatGraphheme {
   const jours = new Set(etat.joursReussisTouteSeule ?? []);
   let consecutives = etat.reussitesConsecutivesTouteSeule ?? 0;
@@ -271,8 +368,9 @@ export function mettreAJourEtoile1(
     consecutives = 0;
   }
 
-  const reconnue = jours.size >= 2;
-  const ternie = resultat === "pas trouvé" && reconnue;
+  const reconnue = etat.etoile1 === true || jours.size >= 2;
+  const ternie =
+    contexte === "revision" && resultat === "pas trouvé" && reconnue;
   return {
     ...etat,
     joursReussisTouteSeule: [...jours],
@@ -333,6 +431,22 @@ export function ouvertureNiveaux(
         validationParent[precedent] === true,
       ),
     };
+  });
+}
+
+export function graphèmesOuverts(
+  etats: Record<GraphemeId, EtatGraphheme>,
+  validationParent: Record<GraphemeId, boolean> = {},
+): GraphemeId[] {
+  const mondesOuverts = ouvertureMondes(contenu.mondes, etats);
+  return contenu.mondes.flatMap((monde, index) => {
+    if (!mondesOuverts[index]?.ouvert) return [];
+    const niveaux = ouvertureNiveaux(
+      monde.graphemes ?? monde.graphèmes ?? [],
+      etats,
+      validationParent,
+    );
+    return niveaux.filter((niveau) => niveau.ouvert).map((niveau) => niveau.grapheme);
   });
 }
 
@@ -422,6 +536,95 @@ export function miseAJourRevision(
         ? Math.max(0, precedent - 1)
         : precedent;
   return { ...etat, score };
+}
+
+export function revisionsDeSeance(
+  appris: readonly GraphemeId[],
+  etats: Record<GraphemeId, EtatGraphheme>,
+  aleatoire: () => number = Math.random,
+): GraphemeId[] {
+  const classes = [...appris].sort(
+    (a, b) => (etats[a]?.score ?? 0) - (etats[b]?.score ?? 0),
+  );
+  const fragiles = classes.slice(0, 2);
+  const solides = classes.filter((grapheme) => !fragiles.includes(grapheme)).slice(-4);
+  const solide =
+    solides[Math.floor(aleatoire() * solides.length)] ?? classes[classes.length - 1];
+  return [solide, ...fragiles].filter(
+    (grapheme): grapheme is GraphemeId => Boolean(grapheme),
+  );
+}
+
+export function preparerSeanceDuJour(
+  appris: readonly GraphemeId[],
+  duJour: GraphemeId,
+  etats: Record<GraphemeId, EtatGraphheme>,
+  aleatoire: () => number = Math.random,
+): SeanceDuJour {
+  const graphèmesConnus = [...new Set([...appris, duJour])];
+  return {
+    revisions: revisionsDeSeance(appris, etats, aleatoire),
+    syllabes: syllabesDe(duJour, graphèmesConnus).slice(0, 4),
+    mots: motsLisiblesAvecGraphème(appris, duJour, duJour).slice(0, 5),
+  };
+}
+
+export function tirerRevisions(
+  appris: readonly GraphemeId[],
+  etats: Record<GraphemeId, EtatGraphheme>,
+  nombre: number,
+  aleatoire: () => number = Math.random,
+): GraphemeId[] {
+  if (nombre <= 0) return [];
+
+  function ordrePondere(candidats: GraphemeId[]): GraphemeId[] {
+    const restants = [...candidats];
+    const ordre: GraphemeId[] = [];
+    while (restants.length > 0) {
+      const poids = restants.map((grapheme) =>
+        poidsRevision(etats[grapheme]?.score ?? 0),
+      );
+      const total = poids.reduce((somme, valeur) => somme + valeur, 0);
+      let tirage = aleatoire() * total;
+      const index = poids.findIndex((valeur) => {
+        tirage -= valeur;
+        return tirage < 0;
+      });
+      ordre.push(restants.splice(index < 0 ? restants.length - 1 : index, 1)[0]);
+    }
+    return ordre;
+  }
+
+  function chercher(
+    resultat: GraphemeId[],
+    occurrences: Map<GraphemeId, number>,
+  ): GraphemeId[] | null {
+    if (resultat.length >= nombre) return resultat;
+    const precedent = resultat[resultat.length - 1];
+    const candidats = appris.filter(
+      (grapheme) =>
+        grapheme !== precedent && (occurrences.get(grapheme) ?? 0) < 2,
+    );
+    if (candidats.length === 0) return null;
+
+    for (const choisi of ordrePondere(candidats)) {
+      const suivantes = new Map(occurrences);
+      suivantes.set(choisi, (suivantes.get(choisi) ?? 0) + 1);
+      const solution = chercher([...resultat, choisi], suivantes);
+      if (solution) return solution;
+    }
+    return null;
+  }
+
+  return chercher([], new Map()) ?? [];
+}
+
+export function revisionsLibres(
+  appris: readonly GraphemeId[],
+  etats: Record<GraphemeId, EtatGraphheme>,
+  aleatoire: () => number = Math.random,
+): GraphemeId[] {
+  return tirerRevisions(appris, etats, 10, aleatoire);
 }
 
 export function poidsRevision(score: number): number {
