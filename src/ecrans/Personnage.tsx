@@ -4,38 +4,53 @@ import DecorPersonnage, { aDecorPersonnage } from "./DecorPersonnage";
 interface PersonnageProps {
   grapheme: string;
   petit?: boolean;
+  animation?: boolean;
 }
 
 export default function Personnage({
   grapheme,
   petit = false,
+  animation = false,
 }: PersonnageProps) {
   const data = contenu.graphemes[grapheme];
   if (!data) return null;
 
   const graphèmeComposé = data.ecrit.length > 1;
   const personnageDuModèle = aDecorPersonnage(grapheme);
-  const taille = graphèmeComposé ? 55 : 82;
+  const lettres = [...data.ecrit];
+  const taille = graphèmeComposé
+    ? lettres.length === 2 ? 50 : 38
+    : 82;
 
   return (
-    <span className={`personnage${petit ? " personnage-petit" : ""}`}>
+    <span
+      className={`personnage${petit ? " personnage-petit" : ""}${animation ? " personnage-anime" : ""}`}
+    >
       <svg
         viewBox="0 0 120 120"
         role="img"
         aria-label={data.nom}
         className="personnage-dessin"
       >
-        <text
-          x="60"
-          y="86"
-          textAnchor="middle"
-          fontFamily="Andika, sans-serif"
-          fontSize={taille}
-          fontWeight="700"
-          fill="currentColor"
-        >
-          {data.ecrit}
-        </text>
+        {lettres.map((lettre, index) => (
+          <text
+            key={`${lettre}-${index}`}
+            x={
+              graphèmeComposé
+                ? 60 + (index - (lettres.length - 1) / 2) * 28
+                : 60
+            }
+            y="86"
+            textAnchor="middle"
+            fontFamily="Andika, sans-serif"
+            fontSize={taille}
+            fontWeight="700"
+            fill="currentColor"
+            className={animation && graphèmeComposé ? "son-lettre" : undefined}
+          >
+            {lettre}
+          </text>
+        ))}
         {personnageDuModèle ? (
           <DecorPersonnage grapheme={grapheme} />
         ) : (

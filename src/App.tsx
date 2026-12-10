@@ -7,22 +7,30 @@ import {
   type RefObject,
 } from "react";
 import {
+  chasseReussie,
+  chassesAuSon,
+  choixPairePiegeReussi,
   contenu,
   etoilesGraphème,
   graphèmesDeSyllabe,
   graphèmesOuverts,
   lettreDuJour,
+  marquerChasseReussie,
   marquerLecture,
   mettreAJourEtoile1,
   miseAJourRevision,
   motsLisibles,
   motsLisiblesAvecGraphème,
   preparerSeanceDuJour,
+  presentationMot,
+  pairesPieges,
   revisionsLibres,
   syllabesLisibles,
   validationVerte,
+  type ChasseAuSon,
   type GraphemeId,
   type MotPourLecture,
+  type PairePiege,
 } from "./moteur";
 import Dessin from "./ecrans/Dessin";
 import Personnage from "./ecrans/Personnage";
@@ -34,7 +42,15 @@ import {
   type StatistiquesGraphème,
 } from "./ecrans/stockage";
 
-type Ecran = "accueil" | "seance" | "revision" | "syllabes" | "album" | "parent";
+type Ecran =
+  | "accueil"
+  | "seance"
+  | "revision"
+  | "syllabes"
+  | "chasse"
+  | "paires"
+  | "album"
+  | "parent";
 type Resultat = "toute seule" | "avec l'indice" | "pas trouvé";
 type ContexteReponse = "revision" | "seance";
 
@@ -57,6 +73,23 @@ interface RevisionLibre {
   index: number;
   indice: boolean;
   resultats: Resultat[];
+}
+
+interface EtatChasse {
+  son: GraphemeId;
+  mots: ChasseAuSon[];
+  index: number;
+  selection: number[];
+  motReussi: boolean;
+  terminee: boolean;
+}
+
+interface EtatPaires {
+  paires: PairePiege[];
+  index: number;
+  phase: "parent" | "enfant" | "resultat" | "terminee";
+  motLu: string | null;
+  erreur: boolean;
 }
 
 function messageErreur(erreur: unknown): string {
@@ -135,15 +168,85 @@ function AfficherEtoiles({
   );
 }
 
-function MotAffiche({ mot }: { mot: MotPourLecture }) {
+function MotAffiche({
+  mot,
+  sonDuJour,
+  etatDuJour,
+}: {
+  mot: MotPourLecture;
+  sonDuJour: GraphemeId;
+  etatDuJour: StatistiquesGraphème;
+}) {
+  const presentation = presentationMot(mot.mot, sonDuJour, etatDuJour);
   return (
     <p className="mot" aria-label={mot.mot}>
-      {mot.syllabes.map((syllabe, index) => (
-        <span className={`s${(index % 3) + 1}`} key={`${syllabe}-${index}`}>
-          {syllabe}
+      {presentation.syllabes.map(({ graphèmes }, indexSyllabe) => (
+        <span className="mot-syllabe" key={`${indexSyllabe}-${mot.mot}`}>
+          {graphèmes.map((graphème, indexGraphème) => (
+            <span
+              className={[
+                "mot-graphème",
+                graphème.compose ? "graphème-compose" : "",
+                graphème.muet ? "lettre-muette" : "",
+                graphème.couleur === "vive" ? "son-vif" : "",
+              ].filter(Boolean).join(" ")}
+              key={`${graphème.id}-${indexGraphème}`}
+            >
+              {graphème.ecrit}
+            </span>
+          ))}
         </span>
       ))}
     </p>
+  );
+}
+
+function MotChasseAffiche({
+  chasse,
+  selection,
+  bloque,
+  onChoisir,
+}: {
+  chasse: ChasseAuSon;
+  selection: readonly number[];
+  bloque: boolean;
+  onChoisir: (index: number) => void;
+}) {
+  return (
+    <div className="mot chasse-mot" aria-label={chasse.mot}>
+      {chasse.syllabes.map(({ graphèmes }, indexSyllabe) => (
+        <span className="mot-syllabe" key={`${indexSyllabe}-${chasse.mot}`}>
+          {graphèmes.map((graphème, indexGraphème) => (
+            <span
+              className={[
+                "mot-graphème",
+                graphème.ecrit.length > 1 ? "graphème-compose" : "",
+                graphème.muet ? "lettre-muette" : "",
+              ].filter(Boolean).join(" ")}
+              key={`${graphème.id}-${indexGraphème}`}
+            >
+              {graphème.indexLettres.map((indexLettre) => {
+                const lettre = chasse.lettres[indexLettre];
+                const choisie = selection.includes(indexLettre);
+                return (
+                  <button
+                    className={`lettre-chasse${choisie && !lettre.cible ? " fausse" : ""}`}
+                    key={indexLettre}
+                    type="button"
+                    aria-label={`Lettre ${lettre.lettre}`}
+                    aria-pressed={choisie}
+                    disabled={bloque}
+                    onClick={() => onChoisir(indexLettre)}
+                  >
+                    {lettre.lettre}
+                  </button>
+                );
+              })}
+            </span>
+          ))}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -174,6 +277,8 @@ export default function App() {
   const [erreurStockage, setErreurStockage] = useState<string | null>(null);
   const [seance, setSeance] = useState<Seance | null>(null);
   const [revision, setRevision] = useState<RevisionLibre | null>(null);
+  const [chasse, setChasse] = useState<EtatChasse | null>(null);
+  const [paires, setPaires] = useState<EtatPaires | null>(null);
   const [indexSyllabeLibre, setIndexSyllabeLibre] = useState(0);
   const [indexMotLibre, setIndexMotLibre] = useState(0);
   const [ongletLibre, setOngletLibre] = useState<"syllabes" | "mots">("syllabes");
@@ -318,6 +423,98 @@ export default function App() {
       resultats: [],
     });
     setEcran("revision");
+  }
+
+  function demarrerChasse() {
+    const son = donnees.courant ?? donnees.appris[0] ?? "";
+    if (!son) return;
+    setChasse({
+      son,
+      mots: chassesAuSon(donnees.appris, son),
+      index: 0,
+      selection: [],
+      motReussi: false,
+      terminee: false,
+    });
+    setEcran("chasse");
+  }
+
+  function choisirLettreChasse(index: number) {
+    if (!chasse || chasse.terminee || chasse.motReussi) return;
+    const selection = chasse.selection.includes(index)
+      ? chasse.selection.filter((lettre) => lettre !== index)
+      : [...chasse.selection, index];
+    const mot = chasse.mots[chasse.index];
+    if (mot && chasseReussie(mot, selection)) {
+      setDonnees((precedentes) => ({
+        ...precedentes,
+        graphèmes: {
+          ...precedentes.graphèmes,
+          [chasse.son]: marquerChasseReussie(
+            precedentes.graphèmes[chasse.son] ?? etatVide(),
+          ),
+        },
+      }));
+    }
+    setChasse({ ...chasse, selection, motReussi: Boolean(mot && chasseReussie(mot, selection)) });
+  }
+
+  function suivantChasse() {
+    if (!chasse || !chasse.motReussi) return;
+    if (chasse.index + 1 >= chasse.mots.length) {
+      setChasse({ ...chasse, terminee: true });
+      return;
+    }
+    setChasse({
+      ...chasse,
+      index: chasse.index + 1,
+      selection: [],
+      motReussi: false,
+    });
+  }
+
+  function demarrerPaires() {
+    setPaires({
+      paires: pairesPieges(),
+      index: 0,
+      phase: "parent",
+      motLu: null,
+      erreur: false,
+    });
+    setEcran("paires");
+  }
+
+  function choisirMotPaire(mot: string) {
+    if (!paires) return;
+    if (paires.phase === "parent") {
+      setPaires({ ...paires, phase: "enfant", motLu: mot, erreur: false });
+      return;
+    }
+    const paire = paires.paires[paires.index];
+    if (
+      paire &&
+      paires.motLu &&
+      choixPairePiegeReussi(paire, paires.motLu, mot)
+    ) {
+      setPaires({ ...paires, phase: "resultat", erreur: false });
+      return;
+    }
+    setPaires({ ...paires, erreur: true });
+  }
+
+  function suivantePaire() {
+    if (!paires) return;
+    if (paires.index + 1 >= paires.paires.length) {
+      setPaires({ ...paires, phase: "terminee" });
+      return;
+    }
+    setPaires({
+      ...paires,
+      index: paires.index + 1,
+      phase: "parent",
+      motLu: null,
+      erreur: false,
+    });
   }
 
   function repondreEnSeance(resultat: Resultat) {
@@ -496,6 +693,8 @@ export default function App() {
             : "C'est fini !",
     revision: "Retrouver les copains",
     syllabes: "Syllabes et mots",
+    chasse: "Chasse au son",
+    paires: "Paires pièges",
     album: personnageAlbum
       ? contenu.graphemes[personnageAlbum]?.nom ?? "L'album"
       : "L'album",
@@ -558,6 +757,16 @@ export default function App() {
               <b>Syllabes et mots</b>
               <span>Deux personnages se rencontrent, puis de vrais mots à lire.</span>
             </button>
+            <button className="tuile" onClick={demarrerChasse}>
+              <span className="emoji" aria-hidden="true">🔎</span>
+              <b>Chasse au son</b>
+              <span>Touche les lettres qui font le son du jour.</span>
+            </button>
+            <button className="tuile" onClick={demarrerPaires}>
+              <span className="emoji" aria-hidden="true">👂</span>
+              <b>Paires pièges</b>
+              <span>Écoute le parent et choisis le mot entendu.</span>
+            </button>
             <button className="tuile" onClick={() => setEcran("album")}>
               <span className="emoji" aria-hidden="true">📖</span>
               <b>L'album</b>
@@ -586,6 +795,12 @@ export default function App() {
             <span className="espace" />
             <span className="compteur">
               {ecran === "seance" ? compteurSeance : ""}
+              {ecran === "chasse" && chasse && !chasse.terminee
+                ? `${chasse.index + 1} / ${chasse.mots.length}`
+                : ""}
+              {ecran === "paires" && paires && paires.phase !== "terminee"
+                ? `${paires.index + 1} / ${paires.paires.length}`
+                : ""}
               {ecran === "album" && !personnageAlbum
                 ? `${graphèmesConnus.length} personnages`
                 : ""}
@@ -651,7 +866,7 @@ export default function App() {
                   <div className="scene">
                     {seance.sousEtape === 0 ? (
                       <div className="perso-boite">
-                        <Personnage grapheme={graphemeCourant} />
+                        <Personnage grapheme={graphemeCourant} animation />
                         <p className="perso-nom">
                           {dataCourante?.nom} — « {dataCourante?.son} »
                         </p>
@@ -736,7 +951,15 @@ export default function App() {
                         )}
                       />
                     ) : seance.indexMot < seance.mots.length ? (
-                      <MotAffiche mot={seance.mots[seance.indexMot]} />
+                      <MotAffiche
+                        mot={seance.mots[seance.indexMot]}
+                        sonDuJour={graphemeCourant ?? ""}
+                        etatDuJour={
+                          graphemeCourant
+                            ? donnees.graphèmes[graphemeCourant] ?? etatVide()
+                            : etatVide()
+                        }
+                      />
                     ) : seance.mots.length === 0 ? (
                       <p className="perso-histoire">
                         Encore un peu de patience : il faut quelques lettres de plus.
@@ -911,7 +1134,15 @@ export default function App() {
                     }
                   />
                 ) : ongletLibre === "mots" && motsCourants.length > 0 ? (
-                  <MotAffiche mot={motsCourants[indexMotLibre % motsCourants.length]} />
+                  <MotAffiche
+                    mot={motsCourants[indexMotLibre % motsCourants.length]}
+                    sonDuJour={graphemeCourant ?? ""}
+                    etatDuJour={
+                      graphemeCourant
+                        ? donnees.graphèmes[graphemeCourant] ?? etatVide()
+                        : etatVide()
+                    }
+                  />
                 ) : (
                   <p className="perso-histoire">
                     Encore un peu de patience : il faut quelques lettres de plus.
@@ -956,6 +1187,141 @@ export default function App() {
                   <small>On passe</small>
                 </button>
               </div>
+            </section>
+          ) : null}
+
+          {ecran === "chasse" && chasse ? (
+            <section className="contenu-ecran chasse-ecran" aria-live="polite">
+              {chasse.terminee ? (
+                <>
+                  <div className="scene fin">
+                    <p className="gros">Bravo !</p>
+                    <p>La chasse au son est terminée.</p>
+                  </div>
+                  <div className="boutons une">
+                    <button className="btn bleu" onClick={() => setEcran("accueil")}>
+                      Accueil
+                    </button>
+                  </div>
+                </>
+              ) : chasse.mots[chasse.index] ? (
+                <>
+                  <div className="scene">
+                    <p className="perso-histoire">
+                      Touche toutes les lettres qui font le son « {chasse.son} ».
+                    </p>
+                    <MotChasseAffiche
+                      chasse={chasse.mots[chasse.index]}
+                      selection={chasse.selection}
+                      bloque={chasse.motReussi}
+                      onChoisir={choisirLettreChasse}
+                    />
+                    {chasse.selection.some(
+                      (index) => !chasse.mots[chasse.index].lettres[index]?.cible,
+                    ) ? (
+                      <p className="retour-jeu" role="status">
+                        Certaines lettres ne font pas ce son. Touche-les à nouveau pour les retirer.
+                      </p>
+                    ) : null}
+                    {chasse.motReussi ? (
+                      <p className="retour-jeu" role="status">
+                        Bravo ! Tu as trouvé toutes les lettres.
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="boutons deux">
+                    {chasse.motReussi ? (
+                      <button className="btn vert" onClick={suivantChasse}>
+                        {chasse.index + 1 >= chasse.mots.length
+                          ? "Terminer la chasse"
+                          : "Mot suivant"}
+                      </button>
+                    ) : null}
+                    <button className="btn clair" onClick={() => setEcran("accueil")}>
+                      Accueil
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="scene">
+                    <p className="perso-histoire">
+                      Il n'y a pas encore de mot lisible avec ce son.
+                    </p>
+                  </div>
+                  <div className="boutons une">
+                    <button className="btn bleu" onClick={() => setEcran("accueil")}>
+                      Accueil
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          ) : null}
+
+          {ecran === "paires" && paires ? (
+            <section className="contenu-ecran paires-ecran" aria-live="polite">
+              {paires.phase === "terminee" ? (
+                <>
+                  <div className="scene fin">
+                    <p className="gros">Bravo !</p>
+                    <p>Toutes les paires pièges sont terminées.</p>
+                  </div>
+                  <div className="boutons une">
+                    <button className="btn bleu" onClick={() => setEcran("accueil")}>
+                      Accueil
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="scene">
+                    {paires.phase === "parent" ? (
+                      <p className="perso-histoire">
+                        Parent, choisis le mot que tu vas lire à voix haute.
+                      </p>
+                    ) : paires.phase === "enfant" ? (
+                      <p className="perso-histoire">
+                        Écoute le parent, puis touche le mot entendu.
+                      </p>
+                    ) : (
+                      <p className="perso-histoire">
+                        Bravo ! Tu as trouvé le mot entendu.
+                      </p>
+                    )}
+                    <div className="choix-mots">
+                      {paires.paires[paires.index]?.mots.map((mot) => (
+                        <button
+                          className="mot-paire"
+                          key={mot}
+                          type="button"
+                          disabled={paires.phase === "resultat"}
+                          onClick={() => choisirMotPaire(mot)}
+                        >
+                          {mot}
+                        </button>
+                      ))}
+                    </div>
+                    {paires.erreur ? (
+                      <p className="retour-jeu" role="status">
+                        Ce n'est pas le mot entendu. Réessaie.
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="boutons deux">
+                    {paires.phase === "resultat" ? (
+                      <button className="btn vert" onClick={suivantePaire}>
+                        {paires.index + 1 >= paires.paires.length
+                          ? "Terminer les paires"
+                          : "Paire suivante"}
+                      </button>
+                    ) : null}
+                    <button className="btn clair" onClick={() => setEcran("accueil")}>
+                      Accueil
+                    </button>
+                  </div>
+                </>
+              )}
             </section>
           ) : null}
 
