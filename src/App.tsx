@@ -11,10 +11,9 @@ import {
   chassesAuSon,
   choixPairePiegeReussi,
   contenu,
+  calculerProgression,
   etoilesGraphème,
   graphèmesDeSyllabe,
-  graphèmesOuverts,
-  lettreDuJour,
   marquerChasseReussie,
   marquerLecture,
   mettreAJourEtoile1,
@@ -27,10 +26,12 @@ import {
   revisionsLibres,
   syllabesLisibles,
   validationVerte,
+  validerGraphèmeParParent,
   type ChasseAuSon,
   type GraphemeId,
   type MotPourLecture,
   type PairePiege,
+  type ResultatValidationParent,
 } from "./moteur";
 import Dessin from "./ecrans/Dessin";
 import Personnage from "./ecrans/Personnage";
@@ -54,7 +55,9 @@ type Ecran =
   | "chasse"
   | "paires"
   | "album"
-  | "parent";
+  | "parent"
+  | "mondes"
+  | "niveaux";
 type Resultat = "toute seule" | "avec l'indice" | "pas trouvé";
 type ContexteReponse = "revision" | "seance";
 
@@ -106,6 +109,29 @@ function aujourdHui(): string {
 
 function etatVide(): StatistiquesGraphème {
   return { score: 0, ok: 0, indice: 0, pasTrouve: 0 };
+}
+
+function mettreAJourProgression(
+  donnees: DonneesApplication,
+): DonneesApplication {
+  const validationParent = Object.fromEntries(
+    Object.entries(donnees.graphèmes).map(([id, etat]) => [
+      id,
+      etat.valideParParent === true,
+    ]),
+  );
+  const progression = calculerProgression(
+    contenu.mondes,
+    donnees.graphèmes,
+    validationParent,
+    donnees.niveauxOuverts,
+    donnees.mondesOuverts,
+  );
+  return {
+    ...donnees,
+    niveauxOuverts: progression.niveauxOuverts,
+    mondesOuverts: progression.mondesOuverts,
+  };
 }
 
 function BoutonsReponse({
@@ -292,10 +318,14 @@ export default function App() {
   const [messageSauvegarde, setMessageSauvegarde] = useState<string | null>(null);
   const [progressionAppui, setProgressionAppui] = useState(0);
   const inputSauvegardeRef: RefObject<HTMLInputElement | null> = useRef(null);
-  const timerAppuiParent = useRef<number | null>(null);
   const timerConfirmation = useRef<number | null>(null);
   const intervalConfirmation = useRef<number | null>(null);
+  const [mondeSelectionne, setMondeSelectionne] = useState(1);
+  const [indiceParent, setIndiceParent] = useState(false);
+  const [messageParent, setMessageParent] = useState<string | null>(null);
   const canvasRef: RefObject<HTMLCanvasElement | null> = useRef(null);
+  const minuteurParentRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const appuiLongParentRef = useRef(false);
 
   const signalerErreurDessin = useCallback((message: string) => {
     setErreurStockage(message);
@@ -307,11 +337,9 @@ export default function App() {
       .then((sauvegarde) => {
         if (!actif) return;
         if (sauvegarde) {
-          setDonnees({
-            ...etatInitial(),
-            ...sauvegarde,
-            depuis: sauvegarde.depuis ?? aujourdHui(),
-          });
+          setDonnees(
+            mettreAJourProgression({ ...etatInitial(), ...sauvegarde }),
+          );
         }
         setStockagePret(true);
       })
@@ -323,6 +351,15 @@ export default function App() {
       actif = false;
     };
   }, []);
+
+  useEffect(
+    () => () => {
+      if (minuteurParentRef.current !== null) {
+        clearTimeout(minuteurParentRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!stockagePret) return;
@@ -347,6 +384,44 @@ export default function App() {
     () => motsLisibles(donnees.appris, donnees.courant ?? ""),
     [donnees.appris, donnees.courant],
   );
+  const progression = useMemo(() => {
+    const validationParent = Object.fromEntries(
+      Object.entries(donnees.graphèmes).map(([id, etat]) => [
+        id,
+        etat.valideParParent === true,
+      ]),
+    );
+    return calculerProgression(
+      contenu.mondes,
+      donnees.graphèmes,
+      validationParent,
+      donnees.niveauxOuverts,
+      donnees.mondesOuverts,
+    );
+  }, [
+    donnees.graphèmes,
+    donnees.mondesOuverts,
+    donnees.niveauxOuverts,
+  ]);
+  const validationProposee = useMemo<ResultatValidationParent | null>(
+    () =>
+      donnees.courant
+        ? validerGraphèmeParParent(
+            donnees.courant,
+            donnees.appris,
+            donnees.graphèmes,
+            donnees.niveauxOuverts,
+            donnees.mondesOuverts,
+          )
+        : null,
+    [
+      donnees.appris,
+      donnees.courant,
+      donnees.graphèmes,
+      donnees.mondesOuverts,
+      donnees.niveauxOuverts,
+    ],
+  );
 
   function noterReponse(
     grapheme: GraphemeId,
@@ -367,13 +442,13 @@ export default function App() {
         indice: avant.indice + (resultat === "avec l'indice" ? 1 : 0),
         pasTrouve: avant.pasTrouve + (resultat === "pas trouvé" ? 1 : 0),
       };
-      return {
+      return mettreAJourProgression({
         ...precedentes,
         graphèmes: {
           ...precedentes.graphèmes,
           [grapheme]: { ...apresEtoile, ...compteurs },
         },
-      };
+      });
     });
   }
 
@@ -399,10 +474,10 @@ export default function App() {
           ...etat,
         };
       }
-      return {
+      return mettreAJourProgression({
         ...precedentes,
         graphèmes: suivants,
-      };
+      });
     });
   }
 
@@ -461,7 +536,7 @@ export default function App() {
       : [...chasse.selection, index];
     const mot = chasse.mots[chasse.index];
     if (mot && chasseReussie(mot, selection)) {
-      setDonnees((precedentes) => ({
+      setDonnees((precedentes) => mettreAJourProgression({
         ...precedentes,
         graphèmes: {
           ...precedentes.graphèmes,
@@ -643,35 +718,82 @@ export default function App() {
   function validerLettre() {
     const grapheme = donnees.courant;
     if (!grapheme) {
-      setEcran("accueil");
       return;
     }
-    const nouveauxEtats = {
-      ...donnees.graphèmes,
-      [grapheme]: {
-        ...(donnees.graphèmes[grapheme] ?? etatVide()),
-        valideParParent: true,
-      },
-    };
-    const validations = Object.fromEntries(
-      Object.entries(nouveauxEtats).map(([id, etat]) => [
-        id,
-        etat.valideParParent === true,
-      ]),
+    const resultat = validerGraphèmeParParent(
+      grapheme,
+      donnees.appris,
+      donnees.graphèmes,
+      donnees.niveauxOuverts,
+      donnees.mondesOuverts,
     );
-    const appris = donnees.appris.includes(grapheme)
-      ? donnees.appris
-      : [...donnees.appris, grapheme];
-    const ouverts = graphèmesOuverts(nouveauxEtats, validations);
-    const suivant = lettreDuJour(appris, ouverts);
+    if (!resultat.ok) {
+      setMessageParent(
+        resultat.raison === "sans-lettre-du-jour"
+          ? "Cette validation attend l'ouverture d'une prochaine lettre."
+          : "Cette lettre ne peut pas être validée pour le moment.",
+      );
+      return;
+    }
     setDonnees({
       ...donnees,
-      appris,
-      courant: suivant ?? null,
-      graphèmes: nouveauxEtats,
+      appris: resultat.appris,
+      courant: resultat.lettreDuJour,
+      graphèmes: Object.fromEntries(
+        Object.entries(resultat.graphèmes).map(([id, etat]) => [
+          id,
+          { ...(donnees.graphèmes[id] ?? etatVide()), ...etat },
+        ]),
+      ),
+      niveauxOuverts: resultat.niveauxOuverts,
+      mondesOuverts: resultat.mondesOuverts,
     });
-    setSeance(null);
+    setMessageParent(null);
     setEcran("accueil");
+  }
+
+  function commencerAppuiParent() {
+    if (minuteurParentRef.current !== null) {
+      clearTimeout(minuteurParentRef.current);
+    }
+    appuiLongParentRef.current = false;
+    minuteurParentRef.current = setTimeout(() => {
+      appuiLongParentRef.current = true;
+      setIndiceParent(false);
+      setMessageParent(null);
+      setEcran("parent");
+    }, 2000);
+  }
+
+  function terminerAppuiParent() {
+    if (minuteurParentRef.current !== null) {
+      clearTimeout(minuteurParentRef.current);
+      minuteurParentRef.current = null;
+    }
+  }
+
+  function cliquerLienParent() {
+    if (appuiLongParentRef.current) {
+      appuiLongParentRef.current = false;
+      return;
+    }
+    setIndiceParent(true);
+  }
+
+  function choisirLettreDuJour(grapheme: GraphemeId) {
+    if (
+      !progression.graphèmesOuverts.includes(grapheme) ||
+      donnees.appris.includes(grapheme)
+    ) {
+      return;
+    }
+    setDonnees({ ...donnees, courant: grapheme });
+    setMessageParent(null);
+    setEcran("accueil");
+  }
+
+  function revenirDepuisEcran() {
+    setEcran(ecran === "niveaux" ? "mondes" : "accueil");
   }
 
   function remiseAZero() {
@@ -752,7 +874,7 @@ export default function App() {
 
   function confirmerImport() {
     if (!confirmationImport) return;
-    setDonnees(confirmationImport);
+    setDonnees(mettreAJourProgression(confirmationImport));
     setConfirmationImport(null);
     setMessageSauvegarde("La sauvegarde a été importée.");
     setSeance(null);
@@ -789,25 +911,20 @@ export default function App() {
     setProgressionAppui(0);
   }
 
-  function commencerAppuiParent() {
-    if (timerAppuiParent.current !== null) return;
-    timerAppuiParent.current = window.setTimeout(() => {
-      timerAppuiParent.current = null;
-      setEcran("parent");
-    }, 2000);
-  }
-
-  function finirAppuiParent() {
-    if (timerAppuiParent.current !== null) {
-      window.clearTimeout(timerAppuiParent.current);
-      timerAppuiParent.current = null;
-    }
-  }
-
   const graphemeCourant = donnees.courant;
   const dataCourante = graphemeCourant
     ? contenu.graphemes[graphemeCourant]
     : undefined;
+  const mondeCourant = contenu.mondes.find(
+    ({ id }) => id === mondeSelectionne,
+  );
+  const niveauxDuMonde = mondeCourant
+    ? progression.niveaux.filter(({ grapheme }) =>
+        (mondeCourant.graphemes ?? mondeCourant.graphèmes ?? []).includes(
+          grapheme,
+        ),
+      )
+    : [];
   const compteurSeance =
     seance?.etape === 1
       ? `${Math.min(seance.indexRevision + 1, seance.revisions.length)} / ${seance.revisions.length}`
@@ -834,6 +951,10 @@ export default function App() {
       ? contenu.graphemes[personnageAlbum]?.nom ?? "L'album"
       : "L'album",
     parent: "Suivi pour le parent",
+    mondes: "Carte des mondes",
+    niveaux:
+      contenu.mondes.find(({ id }) => id === mondeSelectionne)?.nom ??
+      "Niveaux",
   };
 
   return (
@@ -924,18 +1045,29 @@ export default function App() {
               <b>L'album</b>
               <span>Les personnages appris, leurs histoires et ses dessins.</span>
             </button>
+            <button className="tuile" onClick={() => setEcran("mondes")}>
+              <span className="emoji" aria-hidden="true">🗺️</span>
+              <b>Carte des mondes</b>
+              <span>Découvre les mondes, les niveaux et leurs étoiles.</span>
+            </button>
           </nav>
           <button
             className="lien-parent"
             aria-label="Suivi pour le parent"
             onPointerDown={commencerAppuiParent}
-            onPointerUp={finirAppuiParent}
-            onPointerCancel={finirAppuiParent}
-            onPointerLeave={finirAppuiParent}
+            onPointerUp={terminerAppuiParent}
+            onPointerCancel={terminerAppuiParent}
+            onPointerLeave={terminerAppuiParent}
             onContextMenu={(event) => event.preventDefault()}
+            onClick={cliquerLienParent}
           >
             Suivi pour le parent
           </button>
+          {indiceParent ? (
+            <p className="indice-parent" role="status">
+              Appuie longtemps pendant 2 secondes
+            </p>
+          ) : null}
         </section>
       ) : (
         <>
@@ -944,11 +1076,11 @@ export default function App() {
             <nav aria-label="Navigation">
               <button
                 className="retour"
-                aria-label="Accueil"
-                onClick={() => setEcran("accueil")}
+                aria-label={ecran === "niveaux" ? "Carte des mondes" : "Accueil"}
+                onClick={revenirDepuisEcran}
               >
-                ← <span className="sr-only">Accueil</span>
-                <span aria-hidden="true">Accueil</span>
+                ← <span className="sr-only">{ecran === "niveaux" ? "Carte des mondes" : "Accueil"}</span>
+                <span aria-hidden="true">{ecran === "niveaux" ? "Mondes" : "Accueil"}</span>
               </button>
             </nav>
             <h2>{titres[ecran]}</h2>
@@ -969,6 +1101,77 @@ export default function App() {
                 : ""}
             </span>
           </header>
+
+          {ecran === "mondes" ? (
+            <section className="contenu-ecran progression-ecran">
+              <div className="carte-mondes" aria-label="Les quatre mondes">
+                {contenu.mondes.map((monde) => {
+                  const etatMonde = progression.mondes.find(
+                    ({ mondeId }) => mondeId === monde.id,
+                  );
+                  const ouvert = etatMonde?.ouvert === true;
+                  return (
+                    <button
+                      className={`carte-monde${ouvert ? "" : " monde-verrouille"}`}
+                      key={monde.id}
+                      disabled={!ouvert}
+                      aria-label={`Monde ${monde.id}, ${monde.nom}, ${ouvert ? "ouvert" : "fermé"}, ${etatMonde?.etoiles ?? 0} étoiles sur ${etatMonde?.possibles ?? 0}`}
+                      onClick={() => {
+                        setMondeSelectionne(monde.id);
+                        setEcran("niveaux");
+                      }}
+                    >
+                      <span className="monde-numero">Monde {monde.id}</span>
+                      <b>{monde.nom}</b>
+                      <span className="monde-progression">
+                        {ouvert ? "Ouvert" : "🔒 Fermé"}
+                      </span>
+                      <span className="monde-etoiles">
+                        {etatMonde?.etoiles ?? 0} / {etatMonde?.possibles ?? 0} étoiles
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          {ecran === "niveaux" && mondeCourant ? (
+            <section className="contenu-ecran progression-ecran">
+              <div className="niveaux" role="list" aria-label={`Niveaux de ${mondeCourant.nom}`}>
+                {niveauxDuMonde.map(({ grapheme, ouvert }, index) => {
+                  const data = contenu.graphemes[grapheme];
+                  const etoiles = etoilesGraphème(
+                    grapheme,
+                    donnees.graphèmes[grapheme] ?? etatVide(),
+                  );
+                  const appris = donnees.appris.includes(grapheme);
+                  return (
+                    <article
+                      className={`niveau${ouvert ? " niveau-ouvert" : " niveau-verrouille"}`}
+                      key={grapheme}
+                      role="listitem"
+                      aria-label={`Niveau ${index + 1}, ${data?.ecrit ?? grapheme}, ${ouvert ? "ouvert" : "verrouillé"}, ${etoiles.nombre} étoiles`}
+                    >
+                      <span className="niveau-numero">
+                        Niveau {index + 1}
+                      </span>
+                      <span className="niveau-lettre">
+                        {data?.ecrit ?? grapheme}
+                      </span>
+                      <span className="niveau-statut">
+                        {!ouvert ? "🔒" : appris ? "Appris" : "Ouvert"}
+                      </span>
+                      <AfficherEtoiles
+                        grapheme={grapheme}
+                        etat={donnees.graphèmes[grapheme] ?? etatVide()}
+                      />
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
 
           {ecran === "seance" && seance && graphemeCourant ? (
             <section className="contenu-ecran" aria-live="polite">
@@ -1175,16 +1378,7 @@ export default function App() {
                       Ta séance est terminée. Bravo !
                     </p>
                   </div>
-                  <div className="boutons deux">
-                    <button
-                      className={`btn ${validationVerte(
-                        donnees.graphèmes[graphemeCourant] ?? {},
-                      ) ? "vert" : "clair"}`}
-                      onClick={validerLettre}
-                    >
-                      Elle connaît « {graphemeCourant} »
-                      <small>Le parent valide ce copain</small>
-                    </button>
+                  <div className="boutons">
                     <button
                       className="btn bleu"
                       onClick={() => {
@@ -1192,8 +1386,7 @@ export default function App() {
                         setEcran("accueil");
                       }}
                     >
-                      On garde « {graphemeCourant} »
-                      <small>On la retravaille demain</small>
+                      Terminer la séance
                     </button>
                   </div>
                 </>
@@ -1609,6 +1802,49 @@ export default function App() {
                     />
                   </div>
                 ) : null}
+                {graphemeCourant ? (
+                  <div className="validation-parent">
+                    <button
+                      className={`btn ${validationVerte(
+                        donnees.graphèmes[graphemeCourant] ?? {},
+                      ) ? "vert" : "clair"}`}
+                      onClick={validerLettre}
+                      disabled={validationProposee?.ok !== true}
+                    >
+                      Elle connaît cette lettre
+                      <small>Le parent valide « {graphemeCourant} »</small>
+                    </button>
+                    {validationProposee?.ok === false &&
+                    validationProposee.raison === "sans-lettre-du-jour" ? (
+                      <p className="note-parent">
+                        Une prochaine lettre doit d'abord être ouverte.
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+                {messageParent ? (
+                  <p className="message-parent" role="status">
+                    {messageParent}
+                  </p>
+                ) : null}
+                <h3>Choisir une lettre ouverte</h3>
+                <div className="choix-lettres-parent">
+                  {progression.graphèmesOuverts
+                    .filter(
+                      (grapheme) =>
+                        !donnees.appris.includes(grapheme) &&
+                        grapheme !== graphemeCourant,
+                    )
+                    .map((grapheme) => (
+                      <button
+                        className="mini"
+                        key={grapheme}
+                        onClick={() => choisirLettreDuJour(grapheme)}
+                      >
+                        Choisir « {contenu.graphemes[grapheme]?.ecrit ?? grapheme} »
+                      </button>
+                    ))}
+                </div>
                 <p className="note-parent">
                   Le bouton de validation est mis en avant quand les étoiles 1 et 2
                   sont acquises.

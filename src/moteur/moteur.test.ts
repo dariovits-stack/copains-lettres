@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   acquisDepart,
   acquérirGraphèmes,
+  calculerProgression,
   chasseReussie,
   chassesAuSon,
   choixPairePiegeReussi,
@@ -24,6 +25,7 @@ import {
   presentationMot,
   syllabesDe,
   validationVerte,
+  validerGraphèmeParParent,
   voyellesPourSyllabes,
   contenu,
 } from "./index";
@@ -268,6 +270,127 @@ describe("ouverture des niveaux et des mondes", () => {
       };
     });
     expect(ouvertureMonde(monde, etats).etoiles).toBeGreaterThanOrEqual(27);
+  });
+
+  it("simule le parcours jusqu'aux seuils des quatre mondes", () => {
+    const etats = acquérirGraphèmes(acquisDepart());
+    etats.m = { etoiles: 1 };
+    let progression = calculerProgression(contenu.mondes, etats);
+    expect(progression.niveaux.find(({ grapheme }) => grapheme === "u")?.ouvert).toBe(false);
+    expect(progression.mondes[0].etoiles).toBe(25);
+    expect(progression.mondes[1].ouvert).toBe(false);
+
+    etats.m = { etoiles: 2 };
+    progression = calculerProgression(contenu.mondes, etats);
+    expect(progression.niveaux.find(({ grapheme }) => grapheme === "u")?.ouvert).toBe(true);
+    expect(progression.mondes[1].ouvert).toBe(false);
+
+    etats.u = { etoiles: 1 };
+    progression = calculerProgression(contenu.mondes, etats);
+    expect(progression.mondes[0].etoiles).toBe(27);
+    expect(progression.mondes[1].ouvert).toBe(true);
+
+    etats.p = { etoiles: 3 };
+    etats.t = { etoiles: 3 };
+    etats.d = { etoiles: 2 };
+    progression = calculerProgression(contenu.mondes, etats);
+    expect(progression.mondes[1].etoiles).toBe(17);
+    expect(progression.mondes[2].ouvert).toBe(false);
+
+    etats.d = { etoiles: 3 };
+    progression = calculerProgression(contenu.mondes, etats);
+    expect(progression.mondes[1].etoiles).toBe(18);
+    expect(progression.mondes[2].ouvert).toBe(true);
+
+    const monde3 = contenu.mondes[2].graphemes ?? contenu.mondes[2].graphèmes ?? [];
+    for (const grapheme of monde3.slice(0, 5)) {
+      etats[grapheme] = { etoiles: 3 };
+    }
+    etats[monde3[5]] = { etoiles: 2 };
+    progression = calculerProgression(contenu.mondes, etats);
+    expect(progression.mondes[2].etoiles).toBe(17);
+    expect(progression.mondes[3].ouvert).toBe(false);
+
+    etats[monde3[5]] = { etoiles: 3 };
+    progression = calculerProgression(contenu.mondes, etats);
+    expect(progression.mondes[2].etoiles).toBe(18);
+    expect(progression.mondes[3].ouvert).toBe(true);
+  });
+
+  it("conserve l'ouverture d'un niveau même si ses étoiles baissent ensuite", () => {
+    const etats = acquérirGraphèmes(acquisDepart());
+    etats.m = { etoiles: 2 };
+    const premiereOuverture = calculerProgression(contenu.mondes, etats);
+    etats.m = { etoiles: 0 };
+    const suivants = calculerProgression(
+      contenu.mondes,
+      etats,
+      {},
+      premiereOuverture.niveauxOuverts,
+      premiereOuverture.mondesOuverts,
+    );
+    expect(suivants.niveaux.find(({ grapheme }) => grapheme === "u")?.ouvert).toBe(true);
+  });
+
+  it("empêche une validation parentale de supprimer la dernière lettre du jour", () => {
+    let appris = acquisDepart();
+    let etats = acquérirGraphèmes(appris);
+    let progression = calculerProgression(contenu.mondes, etats);
+    let courante = "m";
+
+    while (true) {
+      const resultat = validerGraphèmeParParent(
+        courante,
+        appris,
+        etats,
+        progression.niveauxOuverts,
+        progression.mondesOuverts,
+      );
+      if (!resultat.ok) {
+        expect(resultat.raison).toBe("sans-lettre-du-jour");
+        expect(courante).toBe("z");
+        break;
+      }
+
+      expect(resultat.lettreDuJour).toBeTruthy();
+      appris = resultat.appris;
+      etats = resultat.graphèmes;
+      courante = resultat.lettreDuJour;
+      progression = calculerProgression(
+        contenu.mondes,
+        etats,
+        Object.fromEntries(
+          Object.entries(etats).map(([id, etat]) => [
+            id,
+            etat.valideParParent === true,
+          ]),
+        ),
+        resultat.niveauxOuverts,
+        resultat.mondesOuverts,
+      );
+    }
+  });
+
+  it("choisit une prochaine lettre après une validation parentale", () => {
+    const appris = acquisDepart();
+    const etats = acquérirGraphèmes(appris);
+    etats.m = { etoiles: 2 };
+    etats.u = { etoiles: 1 };
+    const progression = calculerProgression(contenu.mondes, etats);
+    const resultat = validerGraphèmeParParent(
+      "m",
+      appris,
+      etats,
+      progression.niveauxOuverts,
+      progression.mondesOuverts,
+    );
+
+    expect(resultat.ok).toBe(true);
+    if (resultat.ok) {
+      expect(resultat.appris).toContain("m");
+      expect(resultat.lettreDuJour).toBe("u");
+      expect(resultat.graphèmes.m.valideParParent).toBe(true);
+    }
   });
 });
 

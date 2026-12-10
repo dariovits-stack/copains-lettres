@@ -1,7 +1,8 @@
 import {
-  contenu,
   acquisDepart,
   acquérirGraphèmes,
+  calculerProgression,
+  contenu,
   lettreDuJourDepart,
   type EtatGraphheme,
   type GraphemeId,
@@ -19,6 +20,8 @@ export interface DonneesApplication {
   graphèmes: Record<GraphemeId, StatistiquesGraphème>;
   dessins: Record<GraphemeId, string>;
   depuis: string;
+  mondesOuverts: Record<number, boolean>;
+  niveauxOuverts: Record<GraphemeId, boolean>;
 }
 
 export interface SauvegardeApplication {
@@ -60,7 +63,16 @@ export function etatInitial(): DonneesApplication {
     indice: 0,
     pasTrouve: 0,
   };
-  return { appris, courant, graphèmes, dessins: {}, depuis: aujourdHui() };
+  const progression = calculerProgression(contenu.mondes, graphèmes);
+  return {
+    appris,
+    courant,
+    graphèmes,
+    dessins: {},
+    depuis: aujourdHui(),
+    mondesOuverts: progression.mondesOuverts,
+    niveauxOuverts: progression.niveauxOuverts,
+  };
 }
 
 function aujourdHui(): string {
@@ -83,6 +95,12 @@ function estDonneesApplication(valeur: unknown): valeur is DonneesApplication {
   if (!donnees.graphèmes || typeof donnees.graphèmes !== "object") return false;
   if (!donnees.dessins || typeof donnees.dessins !== "object") return false;
   if (typeof donnees.depuis !== "string") return false;
+  if (donnees.mondesOuverts !== undefined && (
+    !donnees.mondesOuverts || typeof donnees.mondesOuverts !== "object"
+  )) return false;
+  if (donnees.niveauxOuverts !== undefined && (
+    !donnees.niveauxOuverts || typeof donnees.niveauxOuverts !== "object"
+  )) return false;
   for (const [id, etat] of Object.entries(donnees.graphèmes)) {
     if (!estGrapheme(id) || !etat || typeof etat !== "object") return false;
     if (!estEntierNonNegatif(etat.score) || etat.score > 5) return false;
@@ -127,7 +145,12 @@ export function importerEtatJson(texte: string): DonneesApplication {
   if (!estDonneesApplication(enveloppe.donnees)) {
     throw new Error("Le contenu de la sauvegarde est invalide.");
   }
-  return enveloppe.donnees;
+  const progression = calculerProgression(contenu.mondes, enveloppe.donnees.graphèmes);
+  return {
+    ...enveloppe.donnees,
+    mondesOuverts: enveloppe.donnees.mondesOuverts ?? progression.mondesOuverts,
+    niveauxOuverts: enveloppe.donnees.niveauxOuverts ?? progression.niveauxOuverts,
+  };
 }
 
 export function importerSauvegardeV2(v2: unknown): DonneesApplication {
@@ -193,12 +216,15 @@ export function importerSauvegardeV2(v2: unknown): DonneesApplication {
     if (estGrapheme(id) && typeof dessin === "string") dessins[id] = dessin;
   }
 
+  const progression = calculerProgression(contenu.mondes, graphèmes);
   return {
     appris: connues,
     courant: ancienne.courante ?? null,
     graphèmes,
     dessins,
     depuis: typeof ancienne.depuis === "string" ? ancienne.depuis : aujourdHui(),
+    mondesOuverts: progression.mondesOuverts,
+    niveauxOuverts: progression.niveauxOuverts,
   };
 }
 
