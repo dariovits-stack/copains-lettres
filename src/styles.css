@@ -56,7 +56,6 @@ button {
   cursor: pointer;
   font: inherit;
   font-size: 1.1rem;
-  text-transform: lowercase;
   touch-action: manipulation;
 }
 
@@ -219,7 +218,7 @@ button,
 }
 
 .tuile.phare .personnage-emoji {
-  font-size: 20px;
+  font-size: 28px;
 }
 
 .tuile-finie {
@@ -340,8 +339,7 @@ button,
   position: absolute;
   top: 0;
   right: 0;
-  font-family: "Andika", sans-serif;
-  font-size: clamp(20px, 4vw, 30px);
+  font-size: clamp(28px, 5vw, 38px);
   line-height: 1;
 }
 
@@ -351,7 +349,7 @@ button,
 }
 
 .personnage-petit .personnage-emoji {
-  font-size: 19px;
+  font-size: 26px;
 }
 
 .perso-nom {
@@ -618,6 +616,11 @@ canvas {
 
 .etoiles .ternie {
   color: #9da5b0;
+}
+
+.fin .etoiles .allumee {
+  color: #9a7a28;
+  font-size: 1.2em;
 }
 
 .parent {

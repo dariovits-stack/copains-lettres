@@ -79,16 +79,16 @@ function BoutonsReponse({
   return (
     <div className="boutons">
       <button className="btn vert" onClick={() => onReponse("toute seule")}>
-        trouvé
-        <small>toute seule</small>
+        Trouvé
+        <small>Toute seule</small>
       </button>
       <button className="btn orange" onClick={() => onReponse("avec l'indice")}>
-        trouvé
-        <small>avec l'indice</small>
+        Trouvé
+        <small>Avec l'indice</small>
       </button>
       <button className="btn rouge" onClick={() => onReponse("pas trouvé")}>
-        pas trouvé
-        <small>on la revoit</small>
+        Pas trouvé
+        <small>On la revoit</small>
       </button>
     </div>
   );
@@ -96,7 +96,7 @@ function BoutonsReponse({
 
 function IndicateurEtapes({ etape }: { etape: 1 | 2 | 3 }) {
   return (
-    <div className="etapes" aria-label={`étape ${etape} sur 3`}>
+    <div className="etapes" aria-label={`Étape ${etape} sur 3`}>
       {[1, 2, 3].map((nombre) => (
         <span
           key={nombre}
@@ -463,7 +463,7 @@ export default function App() {
   }
 
   function remiseAZero() {
-    if (!window.confirm("effacer les résultats et les dessins ?")) return;
+    if (!window.confirm("Effacer les résultats et les dessins ?")) return;
     setDonnees(etatInitial());
     setSeance(null);
     setRevision(null);
@@ -480,26 +480,26 @@ export default function App() {
     seance?.etape === 1
       ? `${Math.min(seance.indexRevision + 1, seance.revisions.length)} / ${seance.revisions.length}`
       : seance?.etape === 3 && seance.partieLecture === "syllabes"
-        ? `syllabe ${seance.indexSyllabe + 1} / ${seance.syllabes.length}`
+        ? `Syllabe ${seance.indexSyllabe + 1} / ${seance.syllabes.length}`
         : seance?.etape === 3
-            ? `mot ${Math.min(seance.indexMot + 1, seance.mots.length)} / ${seance.mots.length}`
+            ? `Mot ${Math.min(seance.indexMot + 1, seance.mots.length)} / ${seance.mots.length}`
           : "";
 
   const titres: Record<Exclude<Ecran, "accueil">, string> = {
     seance:
       seance?.etape === 1
-        ? "1. on retrouve les copains"
+        ? "1. On retrouve les copains"
         : seance?.etape === 2
-          ? "2. le nouveau copain"
+          ? "2. Le nouveau copain"
           : seance?.etape === 3
-            ? `3. on lit avec « ${graphemeCourant ?? ""} »`
-            : "c'est fini !",
-    revision: "retrouver les copains",
-    syllabes: "syllabes et mots",
+            ? `3. On lit avec « ${graphemeCourant ?? ""} »`
+            : "C'est fini !",
+    revision: "Retrouver les copains",
+    syllabes: "Syllabes et mots",
     album: personnageAlbum
-      ? contenu.graphemes[personnageAlbum]?.nom ?? "l'album"
-      : "l'album",
-    parent: "suivi pour le parent",
+      ? contenu.graphemes[personnageAlbum]?.nom ?? "L'album"
+      : "L'album",
+    parent: "Suivi pour le parent",
   };
 
   return (
@@ -512,25 +512,24 @@ export default function App() {
 
       {ecran === "accueil" ? (
         <section className="accueil">
-          <h2 className="sr-only">accueil</h2>
+          <h2 className="sr-only">Accueil</h2>
           <div className="titre">
-            <p className="app-kicker">les copains des lettres</p>
-            <h1>les copains des lettres</h1>
-            <p>chaque lettre est un personnage. on le retrouve, on l'apprend, on lit avec lui.</p>
+            <h1>Les copains des lettres</h1>
+            <p>Chaque lettre est un personnage. On le retrouve, on l'apprend, on lit avec lui.</p>
           </div>
           <nav className="tuiles" aria-label="Choisir un écran">
             {graphemeCourant ? (
               <button
                 className="tuile phare"
-                aria-label="séance"
+                aria-label="Séance"
                 onClick={demarrerSeance}
               >
                 <Personnage grapheme={graphemeCourant} />
                 <span className="txt">
-                  <b>la séance du jour</b>
+                  <b>La séance du jour</b>
                   <span>
-                    révisions, le nouveau copain « {graphemeCourant} », puis des mots.
-                    environ 12 minutes.
+                    Révisions, le nouveau copain « {graphemeCourant} », puis des mots.
+                    Environ 12 minutes.
                   </span>
                 </span>
               </button>
@@ -538,15 +537,15 @@ export default function App() {
               <div className="tuile phare tuile-finie">
                 <span className="emoji" aria-hidden="true">🎉</span>
                 <span className="txt">
-                  <b>bravo !</b>
-                  <span>tous les personnages ouverts ont été appris.</span>
+                  <b>Bravo !</b>
+                  <span>Tous les personnages ouverts ont été appris.</span>
                 </span>
               </div>
             )}
             <button className="tuile" onClick={demarrerRevision}>
               <span className="emoji" aria-hidden="true">👋</span>
-              <b>retrouver les copains</b>
-              <span>dix lettres : celles qui hésitent reviennent plus souvent.</span>
+              <b>Retrouver les copains</b>
+              <span>Dix lettres : celles qui hésitent reviennent plus souvent.</span>
             </button>
             <button
               className="tuile"
@@ -556,31 +555,31 @@ export default function App() {
               }}
             >
               <span className="emoji" aria-hidden="true">🤝</span>
-              <b>syllabes et mots</b>
-              <span>deux personnages se rencontrent, puis de vrais mots à lire.</span>
+              <b>Syllabes et mots</b>
+              <span>Deux personnages se rencontrent, puis de vrais mots à lire.</span>
             </button>
             <button className="tuile" onClick={() => setEcran("album")}>
               <span className="emoji" aria-hidden="true">📖</span>
-              <b>l'album</b>
-              <span>les personnages appris, leurs histoires et ses dessins.</span>
+              <b>L'album</b>
+              <span>Les personnages appris, leurs histoires et ses dessins.</span>
             </button>
           </nav>
           <button className="lien-parent" onClick={() => setEcran("parent")}>
-            suivi pour le parent
+            Suivi pour le parent
           </button>
         </section>
       ) : (
         <>
-          {ecran === "seance" ? <h1 className="sr-only">séance</h1> : null}
+          {ecran === "seance" ? <h1 className="sr-only">Séance</h1> : null}
           <header className="barre">
             <nav aria-label="Navigation">
               <button
                 className="retour"
-                aria-label="accueil"
+                aria-label="Accueil"
                 onClick={() => setEcran("accueil")}
               >
-                ← <span className="sr-only">accueil</span>
-                <span aria-hidden="true">accueil</span>
+                ← <span className="sr-only">Accueil</span>
+                <span aria-hidden="true">Accueil</span>
               </button>
             </nav>
             <h2>{titres[ecran]}</h2>
@@ -602,7 +601,7 @@ export default function App() {
                     {seance.revisions.length === 0 ||
                     seance.indexRevision >= seance.revisions.length ? (
                       <div className="perso-boite">
-                        <p className="perso-histoire">on passe au nouveau copain.</p>
+                        <p className="perso-histoire">On passe au nouveau copain.</p>
                       </div>
                     ) : (() => {
                         const grapheme = seance.revisions[seance.indexRevision];
@@ -625,7 +624,7 @@ export default function App() {
                         className="btn bleu"
                         onClick={() => setSeance({ ...seance, etape: 2, sousEtape: 0 })}
                       >
-                        continuer
+                        Continuer
                       </button>
                     </div>
                   ) : (
@@ -636,7 +635,7 @@ export default function App() {
                             className="btn clair"
                             onClick={() => setSeance({ ...seance, indice: true })}
                           >
-                            montrer le personnage
+                            Montrer le personnage
                           </button>
                         </div>
                       ) : null}
@@ -662,17 +661,17 @@ export default function App() {
                       <div className="perso-boite">
                         <p className="lettre-geante">{dataCourante?.ecrit}</p>
                         <p className="perso-histoire">
-                          <b>le geste :</b> {dataCourante?.geste}
+                          <b>Le geste :</b> {dataCourante?.geste}
                         </p>
                         <p className="perso-histoire">
-                          faites-le tous les deux en disant « {dataCourante?.son} »,
+                          Faites-le tous les deux en disant « {dataCourante?.son} »,
                           trois fois de suite.
                         </p>
                       </div>
                     ) : (
                       <div className="dessin-zone">
                         <p className="perso-histoire">
-                          dessine {dataCourante?.nom} avec ton doigt.
+                          Dessine {dataCourante?.nom} avec ton doigt.
                         </p>
                         <Dessin
                           canvasRef={canvasRef}
@@ -694,8 +693,8 @@ export default function App() {
                         }
                       >
                         {seance.sousEtape === 0
-                          ? "on fait le geste ensemble"
-                          : "maintenant, elle dessine"}
+                          ? "On fait le geste ensemble"
+                          : "Maintenant, elle dessine"}
                       </button>
                     </div>
                   ) : (
@@ -708,15 +707,15 @@ export default function App() {
                           )
                         }
                       >
-                        garder le dessin
-                        <small>il rejoint l'album</small>
+                        Garder le dessin
+                        <small>Il rejoint l'album</small>
                       </button>
                       <button
                         className="btn clair"
                         onClick={() => setSeance({ ...seance, etape: 3 })}
                       >
-                        passer
-                        <small>on dessinera plus tard</small>
+                        Passer
+                        <small>On dessinera plus tard</small>
                       </button>
                     </div>
                   )}
@@ -740,35 +739,35 @@ export default function App() {
                       <MotAffiche mot={seance.mots[seance.indexMot]} />
                     ) : seance.mots.length === 0 ? (
                       <p className="perso-histoire">
-                        encore un peu de patience : il faut quelques lettres de plus.
+                        Encore un peu de patience : il faut quelques lettres de plus.
                       </p>
                     ) : (
-                      <p className="perso-histoire">bravo, les mots sont terminés !</p>
+                      <p className="perso-histoire">Bravo, les mots sont terminés !</p>
                     )}
                   </div>
                   {seance.partieLecture === "syllabes" &&
                   seance.indexSyllabe < seance.syllabes.length ? (
                     <div className="boutons deux">
                       <button className="btn vert" onClick={enregistrerLecture}>
-                        elle a lu !
+                        Elle a lu !
                       </button>
                       <button className="btn clair" onClick={passerLecture}>
-                        on passe
+                        On passe
                       </button>
                     </div>
                   ) : seance.indexMot < seance.mots.length ? (
                     <div className="boutons deux">
                       <button className="btn vert" onClick={enregistrerLecture}>
-                        elle a lu !
+                        Elle a lu !
                       </button>
                       <button className="btn clair" onClick={passerLecture}>
-                        on passe
+                        On passe
                       </button>
                     </div>
                   ) : (
                     <div className="boutons une">
                       <button className="btn bleu" onClick={terminerSeance}>
-                        terminer la séance
+                        Terminer la séance
                       </button>
                     </div>
                   )}
@@ -781,13 +780,13 @@ export default function App() {
                     <p className="gros">
                       {seance.reussitesRevision} / {seance.revisions.length}
                     </p>
-                    <p>lettres retrouvées toute seule</p>
+                    <p>Lettres retrouvées toute seule</p>
                     <AfficherEtoiles
                       grapheme={graphemeCourant}
                       etat={donnees.graphèmes[graphemeCourant] ?? etatVide()}
                     />
                     <p className="perso-histoire">
-                      ta séance est terminée. bravo !
+                      Ta séance est terminée. Bravo !
                     </p>
                   </div>
                   <div className="boutons deux">
@@ -797,8 +796,8 @@ export default function App() {
                       ) ? "vert" : "clair"}`}
                       onClick={validerLettre}
                     >
-                      elle connaît « {graphemeCourant} »
-                      <small>le parent valide ce copain</small>
+                      Elle connaît « {graphemeCourant} »
+                      <small>Le parent valide ce copain</small>
                     </button>
                     <button
                       className="btn bleu"
@@ -807,8 +806,8 @@ export default function App() {
                         setEcran("accueil");
                       }}
                     >
-                      on garde « {graphemeCourant} »
-                      <small>on la retravaille demain</small>
+                      On garde « {graphemeCourant} »
+                      <small>On la retravaille demain</small>
                     </button>
                   </div>
                 </>
@@ -826,7 +825,7 @@ export default function App() {
                       {" / "}
                       {revision.resultats.length}
                     </p>
-                    <p>trouvés toute seule</p>
+                    <p>Trouvés toute seule</p>
                     <AfficherEtoiles
                       grapheme={graphemeCourant ?? ""}
                       etat={graphemeCourant ? donnees.graphèmes[graphemeCourant] ?? etatVide() : etatVide()}
@@ -834,10 +833,10 @@ export default function App() {
                   </div>
                   <div className="boutons deux">
                     <button className="btn bleu" onClick={demarrerRevision}>
-                      encore une fois
+                      Encore une fois
                     </button>
                     <button className="btn clair" onClick={() => setEcran("accueil")}>
-                      accueil
+                      Accueil
                     </button>
                   </div>
                 </>
@@ -869,7 +868,7 @@ export default function App() {
                         className="btn clair"
                         onClick={() => setRevision({ ...revision, indice: true })}
                       >
-                        montrer le personnage
+                        Montrer le personnage
                       </button>
                     </div>
                   ) : null}
@@ -887,14 +886,14 @@ export default function App() {
                   aria-pressed={ongletLibre === "syllabes"}
                   onClick={() => setOngletLibre("syllabes")}
                 >
-                  syllabes
+                  Syllabes
                 </button>
                 <button
                   className="onglet"
                   aria-pressed={ongletLibre === "mots"}
                   onClick={() => setOngletLibre("mots")}
                 >
-                  mots
+                  Mots
                 </button>
               </div>
               <div className="scene">
@@ -915,7 +914,7 @@ export default function App() {
                   <MotAffiche mot={motsCourants[indexMotLibre % motsCourants.length]} />
                 ) : (
                   <p className="perso-histoire">
-                    encore un peu de patience : il faut quelques lettres de plus.
+                    Encore un peu de patience : il faut quelques lettres de plus.
                   </p>
                 )}
               </div>
@@ -940,8 +939,8 @@ export default function App() {
                     }
                   }}
                 >
-                  elle a lu !
-                  <small>suivant</small>
+                  Elle a lu !
+                  <small>Suivant</small>
                 </button>
                 <button
                   className="btn clair"
@@ -953,8 +952,8 @@ export default function App() {
                     }
                   }}
                 >
-                  autre chose
-                  <small>on passe</small>
+                  Autre chose
+                  <small>On passe</small>
                 </button>
               </div>
             </section>
@@ -979,10 +978,10 @@ export default function App() {
                           sauvegarderDessin(() => setDessinAlbum(false))
                         }
                       >
-                        garder le dessin
+                        Garder le dessin
                       </button>
                       <button className="btn clair" onClick={() => setDessinAlbum(false)}>
-                        annuler
+                        Annuler
                       </button>
                     </div>
                   </>
@@ -999,7 +998,7 @@ export default function App() {
                           {contenu.graphemes[personnageAlbum].histoire}
                         </p>
                         <p className="perso-histoire">
-                          <b>le geste :</b> {contenu.graphemes[personnageAlbum].geste}
+                          <b>Le geste :</b> {contenu.graphemes[personnageAlbum].geste}
                         </p>
                         {motsLisiblesAvecGraphème(
                           donnees.appris,
@@ -1007,7 +1006,7 @@ export default function App() {
                           personnageAlbum,
                         ).length > 0 ? (
                           <p className="perso-histoire">
-                            <b>on le trouve dans :</b>{" "}
+                            <b>On le trouve dans :</b>{" "}
                             {motsLisiblesAvecGraphème(
                               donnees.appris,
                               donnees.courant ?? "",
@@ -1030,14 +1029,14 @@ export default function App() {
                     <div className="boutons deux">
                       <button className="btn bleu" onClick={() => setDessinAlbum(true)}>
                         {donnees.dessins[personnageAlbum]
-                          ? "refaire le dessin"
-                          : "dessiner ce copain"}
+                          ? "Refaire le dessin"
+                          : "Dessiner ce copain"}
                       </button>
                       <button
                         className="btn clair"
                         onClick={() => setPersonnageAlbum(null)}
                       >
-                        retour à l'album
+                        Retour à l'album
                       </button>
                     </div>
                   </>
@@ -1070,15 +1069,15 @@ export default function App() {
           {ecran === "parent" ? (
             <section className="contenu-ecran suivi-parent">
               <div className="parent">
-                <h3>lettre du jour : « {graphemeCourant ?? "—"} »</h3>
+                <h3>Lettre du jour : « {graphemeCourant ?? "—"} »</h3>
                 <p className="conseil">
                   {graphemeCourant
-                    ? "les résultats et les dessins sont gardés sur cet appareil."
-                    : "tous les personnages ouverts ont été appris."}
+                    ? "Les résultats et les dessins sont gardés sur cet appareil."
+                    : "Tous les personnages ouverts ont été appris."}
                 </p>
                 {graphemeCourant ? (
                   <div className="etat-du-jour">
-                    <span>les étoiles de « {graphemeCourant} »</span>
+                    <span>Les étoiles de « {graphemeCourant} »</span>
                     <AfficherEtoiles
                       grapheme={graphemeCourant}
                       etat={donnees.graphèmes[graphemeCourant] ?? etatVide()}
@@ -1086,7 +1085,7 @@ export default function App() {
                   </div>
                 ) : null}
                 <p className="note-parent">
-                  le bouton de validation est mis en avant quand les étoiles 1 et 2
+                  Le bouton de validation est mis en avant quand les étoiles 1 et 2
                   sont acquises.
                 </p>
                 {[...graphèmesConnus]
@@ -1112,7 +1111,7 @@ export default function App() {
                     );
                   })}
                 <button className="mini rouge" onClick={remiseAZero}>
-                  tout remettre à zéro
+                  Tout remettre à zéro
                 </button>
               </div>
             </section>
