@@ -773,6 +773,9 @@ canvas {
 }
 
 .parent {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
   margin-bottom: 12px;
   padding: 18px;
   border-radius: 24px;
@@ -807,6 +810,134 @@ canvas {
   margin: 0 0 6px;
   color: var(--doux);
   font-size: 14px;
+}
+
+.progression-ecran {
+  overflow: auto;
+  padding-bottom: 10px;
+}
+
+.carte-mondes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-content: start;
+}
+
+.carte-monde {
+  display: flex;
+  min-height: 170px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  background: var(--carte);
+  box-shadow: 0 5px 0 var(--trait);
+  color: var(--encre);
+  text-align: left;
+}
+
+.carte-monde:not(:disabled) {
+  border-color: #b7c8f2;
+}
+
+.carte-monde b {
+  font-size: clamp(17px, 2.4vw, 22px);
+  line-height: 1.15;
+}
+
+.monde-numero,
+.niveau-numero {
+  color: var(--doux);
+  font-size: 14px;
+}
+
+.monde-progression {
+  color: var(--bleu);
+  font-weight: 600;
+}
+
+.monde-etoiles {
+  color: var(--doux);
+  font-size: 14px;
+}
+
+.carte-monde.monde-verrouille {
+  background: #e2e7ee;
+  box-shadow: 0 5px 0 #c6ced9;
+  color: #536176;
+}
+
+.niveaux {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+
+.niveau {
+  display: flex;
+  min-height: 142px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--carte);
+  box-shadow: 0 4px 0 var(--trait);
+  text-align: center;
+}
+
+.niveau-lettre {
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1;
+}
+
+.niveau-statut {
+  color: var(--doux);
+  font-size: 14px;
+}
+
+.niveau-verrouille {
+  background: #e2e7ee;
+  box-shadow: 0 4px 0 #c6ced9;
+  color: #536176;
+}
+
+.validation-parent {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.validation-parent .btn {
+  width: 100%;
+}
+
+.message-parent,
+.indice-parent {
+  margin: 4px 0;
+  color: var(--doux);
+  font-size: 15px;
+  text-align: center;
+}
+
+.choix-lettres-parent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.choix-lettres-parent .mini {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--pre);
+  text-decoration: none;
 }
 
 .ligne {
