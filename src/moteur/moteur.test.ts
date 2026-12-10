@@ -20,6 +20,7 @@ import {
   ouvertureNiveaux,
   poidsRevision,
   pairesPieges,
+  pairesPiegesLisibles,
   presentationMot,
   syllabesDe,
   validationVerte,
@@ -317,6 +318,20 @@ describe("chasse au son et paires pièges", () => {
     expect(paires).toContainEqual({ son: "ou", mots: ["mot", "mou"] });
     expect(choixPairePiegeReussi(paires[0], "mot", "mot")).toBe(true);
     expect(choixPairePiegeReussi(paires[0], "mot", "mou")).toBe(false);
+  });
+
+  it("ne propose aucune paire au départ et n'ouvre qu'une paire dont les deux mots sont lisibles", () => {
+    expect(pairesPiegesLisibles(acquisDepart())).toEqual([]);
+
+    const appris = [...acquisDepart(), "m", "o", "t", "ou"];
+    const lisibles = pairesPiegesLisibles(appris);
+
+    expect(lisibles).toContainEqual({ son: "ou", mots: ["mot", "mou"] });
+    expect(
+      lisibles.every(({ mots }) =>
+        mots.every((mot) => motLisible(mot, appris, "")),
+      ),
+    ).toBe(true);
   });
 });
 

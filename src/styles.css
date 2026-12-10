@@ -655,9 +655,10 @@ canvas {
   min-width: 56px;
   min-height: 64px;
   padding: 0 2px;
+  border: 2px solid var(--trait);
   border-radius: 12px;
-  background: transparent;
-  box-shadow: none;
+  background: #fff;
+  box-shadow: 0 2px 0 var(--trait);
   color: inherit;
   font-family: inherit;
   font-size: inherit;

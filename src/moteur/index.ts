@@ -307,6 +307,14 @@ export function pairesPieges(): PairePiege[] {
   );
 }
 
+export function pairesPiegesLisibles(
+  appris: readonly GraphemeId[],
+): PairePiege[] {
+  return pairesPieges().filter(({ mots }) =>
+    mots.every((mot) => motLisible(mot, appris, "")),
+  );
+}
+
 export function choixPairePiegeReussi(
   paire: PairePiege,
   motLu: string,

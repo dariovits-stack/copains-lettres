@@ -27,6 +27,7 @@ describe("navigation des écrans", () => {
     fireEvent.click(screen.getByRole("button", { name: /Chasse au son/ }));
     expect(screen.getByRole("heading", { name: "Chasse au son" })).toBeTruthy();
     expect(screen.getByText(/Touche toutes les lettres qui font le son/)).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Accueil" })).toHaveLength(1);
     const chasse = chassesAuSon(acquisDepart(), "m")[0];
     const lettres = screen.getAllByRole("button", { name: /^Lettre / });
     for (const { index } of chasse.lettres.filter(({ cible }) => cible)) {
@@ -44,12 +45,9 @@ describe("navigation des écrans", () => {
       ),
     );
     fireEvent.click(screen.getByRole("button", { name: /Paires pièges/ }));
-    expect(screen.getByText(/Parent, choisis le mot que tu vas lire/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "mot" }));
-    expect(screen.getByText(/Écoute le parent, puis touche le mot entendu/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "mou" }));
-    expect(screen.getByText("Ce n'est pas le mot entendu. Réessaie.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "mot" }));
-    expect(screen.getByText("Bravo ! Tu as trouvé le mot entendu.")).toBeTruthy();
+    expect(
+      screen.getByText("Pas encore de paires, reviens plus tard"),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "mot" })).toBeNull();
   });
 });

@@ -23,7 +23,7 @@ import {
   motsLisiblesAvecGraphème,
   preparerSeanceDuJour,
   presentationMot,
-  pairesPieges,
+  pairesPiegesLisibles,
   revisionsLibres,
   syllabesLisibles,
   validationVerte,
@@ -475,7 +475,7 @@ export default function App() {
 
   function demarrerPaires() {
     setPaires({
-      paires: pairesPieges(),
+      paires: pairesPiegesLisibles(donnees.appris),
       index: 0,
       phase: "parent",
       motLu: null,
@@ -798,7 +798,10 @@ export default function App() {
               {ecran === "chasse" && chasse && !chasse.terminee
                 ? `${chasse.index + 1} / ${chasse.mots.length}`
                 : ""}
-              {ecran === "paires" && paires && paires.phase !== "terminee"
+              {ecran === "paires" &&
+              paires &&
+              paires.paires.length > 0 &&
+              paires.phase !== "terminee"
                 ? `${paires.index + 1} / ${paires.paires.length}`
                 : ""}
               {ecran === "album" && !personnageAlbum
@@ -1193,17 +1196,10 @@ export default function App() {
           {ecran === "chasse" && chasse ? (
             <section className="contenu-ecran chasse-ecran" aria-live="polite">
               {chasse.terminee ? (
-                <>
-                  <div className="scene fin">
-                    <p className="gros">Bravo !</p>
-                    <p>La chasse au son est terminée.</p>
-                  </div>
-                  <div className="boutons une">
-                    <button className="btn bleu" onClick={() => setEcran("accueil")}>
-                      Accueil
-                    </button>
-                  </div>
-                </>
+                <div className="scene fin">
+                  <p className="gros">Bravo !</p>
+                  <p>La chasse au son est terminée.</p>
+                </div>
               ) : chasse.mots[chasse.index] ? (
                 <>
                   <div className="scene">
@@ -1229,24 +1225,33 @@ export default function App() {
                       </p>
                     ) : null}
                   </div>
-                  <div className="boutons deux">
-                    {chasse.motReussi ? (
+                  {chasse.motReussi ? (
+                    <div className="boutons une">
                       <button className="btn vert" onClick={suivantChasse}>
                         {chasse.index + 1 >= chasse.mots.length
                           ? "Terminer la chasse"
                           : "Mot suivant"}
                       </button>
-                    ) : null}
-                    <button className="btn clair" onClick={() => setEcran("accueil")}>
-                      Accueil
-                    </button>
-                  </div>
+                    </div>
+                  ) : null}
                 </>
               ) : (
+                <div className="scene">
+                  <p className="perso-histoire">
+                    Il n'y a pas encore de mot lisible avec ce son.
+                  </p>
+                </div>
+              )}
+            </section>
+          ) : null}
+
+          {ecran === "paires" && paires ? (
+            <section className="contenu-ecran paires-ecran" aria-live="polite">
+              {paires.paires.length === 0 ? (
                 <>
                   <div className="scene">
                     <p className="perso-histoire">
-                      Il n'y a pas encore de mot lisible avec ce son.
+                      Pas encore de paires, reviens plus tard
                     </p>
                   </div>
                   <div className="boutons une">
@@ -1255,13 +1260,7 @@ export default function App() {
                     </button>
                   </div>
                 </>
-              )}
-            </section>
-          ) : null}
-
-          {ecran === "paires" && paires ? (
-            <section className="contenu-ecran paires-ecran" aria-live="polite">
-              {paires.phase === "terminee" ? (
+              ) : paires.phase === "terminee" ? (
                 <>
                   <div className="scene fin">
                     <p className="gros">Bravo !</p>
