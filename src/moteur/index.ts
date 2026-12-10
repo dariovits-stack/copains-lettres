@@ -35,6 +35,53 @@ export interface MotPourLecture {
   graphèmes: string[];
 }
 
+export interface GraphemeAffiche {
+  id: GraphemeId;
+  ecrit: string;
+  muet: boolean;
+  compose: boolean;
+  couleur: "vive" | "normale";
+}
+
+export interface SyllabeAffichee {
+  graphèmes: GraphemeAffiche[];
+}
+
+export interface PresentationMot {
+  mot: string;
+  syllabes: SyllabeAffichee[];
+}
+
+export interface LettreChasse {
+  index: number;
+  lettre: string;
+  cible: boolean;
+}
+
+export interface GraphemeChasse {
+  id: GraphemeId;
+  ecrit: string;
+  muet: boolean;
+  indexLettres: number[];
+}
+
+export interface ChasseAuSon {
+  son: GraphemeId;
+  mot: string;
+  syllabes: { graphèmes: GraphemeChasse[] }[];
+  lettres: LettreChasse[];
+}
+
+export interface PairePiege {
+  son: GraphemeId;
+  mots: [string, string];
+}
+
+export interface PairesPiegesSon {
+  son: GraphemeId;
+  mots: [string, string][];
+}
+
 export interface SyllabePourLecture {
   syllabe: string;
   graphèmes: GraphemeId[];
@@ -97,6 +144,7 @@ export interface Content {
   mondes: Monde[];
   graphemes: Record<GraphemeId, GraphemeData>;
   mots: [string, string][];
+  paires_pieges: PairesPiegesSon[];
   regles: Record<string, string | string[]>;
 }
 
@@ -170,6 +218,111 @@ export function decomposer(mot: string): Decomposition {
   };
 }
 
+export function presentationMot(
+  mot: string,
+  duJour: GraphemeId,
+  etatDuJour: EtatGraphheme = {},
+): PresentationMot {
+  const notation = motNotation.get(mot);
+  if (!notation) {
+    throw new Error(`Mot inconnu dans contenu.json : ${mot}`);
+  }
+
+  const syllabes = notation.split("-").map((syllabeNotation) => ({
+    graphèmes: syllabeNotation.split(".").map((morceau) => {
+      const muet = morceau.startsWith("(") && morceau.endsWith(")");
+      const id = morceau.replace(/[()]/g, "");
+      const data = contenu.graphemes[id];
+      const ecrit = data?.ecrit ?? id;
+      const couleur: GraphemeAffiche["couleur"] =
+        !muet && couleurGraphèmeDuJour(id, duJour, etatDuJour) === "vive"
+          ? "vive"
+          : "normale";
+      return {
+        id,
+        ecrit,
+        muet,
+        compose: ecrit.length > 1,
+        couleur,
+      };
+    }),
+  }));
+
+  return { mot, syllabes };
+}
+
+export function chassesAuSon(
+  appris: readonly GraphemeId[],
+  duJour: GraphemeId,
+): ChasseAuSon[] {
+  return motsLisiblesAvecGraphème(appris, duJour, duJour).map(({ mot }) => {
+    const presentation = presentationMot(mot, duJour);
+    const lettres: LettreChasse[] = [];
+    const syllabes = presentation.syllabes.map(({ graphèmes }) => ({
+      graphèmes: graphèmes.map(({ id, ecrit, muet }) => {
+        const indexLettres = [...ecrit].map((lettre) => {
+          const index = lettres.length;
+          lettres.push({
+            index,
+            lettre,
+            cible: !muet && id === duJour,
+          });
+          return index;
+        });
+        return { id, ecrit, muet, indexLettres };
+      }),
+    }));
+
+    return { son: duJour, mot, syllabes, lettres };
+  });
+}
+
+export function chasseReussie(
+  chasse: ChasseAuSon,
+  lettresChoisies: readonly number[],
+): boolean {
+  const cibles = new Set(
+    chasse.lettres.filter(({ cible }) => cible).map(({ index }) => index),
+  );
+  const choisies = new Set(lettresChoisies);
+  return (
+    cibles.size > 0 &&
+    choisies.size === cibles.size &&
+    [...cibles].every((index) => choisies.has(index))
+  );
+}
+
+export function marquerChasseReussie<T extends EtatGraphheme>(
+  etat: T,
+): T & { chassesReussies: number } {
+  return {
+    ...etat,
+    chassesReussies: (etat.chassesReussies ?? 0) + 1,
+  };
+}
+
+export function pairesPieges(): PairePiege[] {
+  return contenu.paires_pieges.flatMap(({ son, mots }) =>
+    mots.map((paire) => ({ son, mots: paire })),
+  );
+}
+
+export function pairesPiegesLisibles(
+  appris: readonly GraphemeId[],
+): PairePiege[] {
+  return pairesPieges().filter(({ mots }) =>
+    mots.every((mot) => motLisible(mot, appris, "")),
+  );
+}
+
+export function choixPairePiegeReussi(
+  paire: PairePiege,
+  motLu: string,
+  motChoisi: string,
+): boolean {
+  return paire.mots.includes(motLu) && motChoisi === motLu;
+}
+
 export function motLisible(
   mot: string,
   appris: readonly GraphemeId[],
@@ -205,8 +358,8 @@ export function motsLisiblesAvecGraphème(
   duJour: GraphemeId,
   grapheme: GraphemeId,
 ): MotPourLecture[] {
-  return motsLisibles(appris, duJour).filter(({ graphèmes }) =>
-    graphèmes.includes(grapheme),
+  return motsLisibles(appris, duJour).filter(({ mot }) =>
+    decomposer(mot).graphemes.includes(grapheme),
   );
 }
 

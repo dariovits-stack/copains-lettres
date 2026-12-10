@@ -15,27 +15,27 @@ describe("séance du jour", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(contexte);
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "séance" }));
+    fireEvent.click(screen.getByRole("button", { name: "Séance" }));
     for (let index = 0; index < 3; index += 1) {
       fireEvent.click(screen.getByRole("button", { name: /trouvé\s*toute seule/i }));
     }
 
-    expect(screen.getByText(/le nouveau copain/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "on fait le geste ensemble" }));
-    fireEvent.click(screen.getByRole("button", { name: "maintenant, elle dessine" }));
+    expect(screen.getByText(/le nouveau copain/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /on fait le geste ensemble/i }));
+    fireEvent.click(screen.getByRole("button", { name: /maintenant, elle dessine/i }));
     fireEvent.click(screen.getByRole("button", { name: /passer/i }));
 
-    while (screen.queryByText(/syllabe \d+ \/ \d+/)) {
-      fireEvent.click(screen.getByRole("button", { name: "on passe" }));
+    while (screen.queryByText(/syllabe \d+ \/ \d+/i)) {
+      fireEvent.click(screen.getByRole("button", { name: /on passe/i }));
     }
     let passages = 0;
-    while (screen.queryByRole("button", { name: "on passe" }) && passages < 10) {
-      fireEvent.click(screen.getByRole("button", { name: "on passe" }));
+    while (screen.queryByRole("button", { name: /on passe/i }) && passages < 10) {
+      fireEvent.click(screen.getByRole("button", { name: /on passe/i }));
       passages += 1;
     }
 
     expect(passages).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "terminer la séance" }));
-    expect(screen.getByText("ta séance est terminée. bravo !")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /terminer la séance/i }));
+    expect(screen.getByText("Ta séance est terminée. Bravo !")).toBeTruthy();
   });
 });

@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   acquisDepart,
   acquérirGraphèmes,
+  chasseReussie,
+  chassesAuSon,
+  choixPairePiegeReussi,
   couleurGraphèmeDuJour,
   decomposer,
   etoilesGraphème,
@@ -10,11 +13,15 @@ import {
   mettreAJourEtoile1,
   miseAJourRevision,
   motLisible,
+  marquerChasseReussie,
   ouvertureMonde,
   ouvertureMondes,
   ouvertureNiveau,
   ouvertureNiveaux,
   poidsRevision,
+  pairesPieges,
+  pairesPiegesLisibles,
+  presentationMot,
   syllabesDe,
   validationVerte,
   voyellesPourSyllabes,
@@ -34,6 +41,36 @@ describe("décomposition", () => {
     for (const [mot] of contenu.mots) {
       expect(decomposer(mot).recollementValide, mot).toBe(true);
     }
+  });
+
+  it("prépare l'affichage de tous les mots sans perdre de lettres", () => {
+    for (const [mot] of contenu.mots) {
+      const presentation = presentationMot(mot, "ch");
+      const affichage = presentation.syllabes
+        .flatMap(({ graphèmes }) => graphèmes.map(({ ecrit }) => ecrit))
+        .join("");
+      expect(affichage, mot).toBe(mot);
+    }
+  });
+
+  it("met le son du jour en couleur vive et les lettres muettes en gris", () => {
+    const presentation = presentationMot("chocolat", "ch");
+    const graphèmes = presentation.syllabes.flatMap(({ graphèmes: items }) => items);
+
+    expect(graphèmes[0]).toMatchObject({
+      id: "ch",
+      ecrit: "ch",
+      compose: true,
+      couleur: "vive",
+    });
+    expect(graphèmes.find(({ muet }) => muet)).toMatchObject({
+      id: "t",
+      muet: true,
+      couleur: "normale",
+    });
+    expect(
+      presentationMot("chocolat", "ch", { motsLus: 6 }).syllabes[0].graphèmes[0].couleur,
+    ).toBe("normale");
   });
 });
 
@@ -245,6 +282,56 @@ describe("couleur du jour", () => {
 
   it("les graphèmes composés restent repérés avec un arc", () => {
     expect(contenu.graphemes.ch?.ecrit).toBe("ch");
+  });
+});
+
+describe("chasse au son et paires pièges", () => {
+  it("valide la chasse seulement quand toutes les lettres cibles, et elles seules, sont choisies", () => {
+    const chasse = chassesAuSon(acquisDepart(), "m").find(({ mot }) => mot === "ma");
+    expect(chasse).toBeDefined();
+    if (!chasse) return;
+
+    const cibles = chasse.lettres.filter(({ cible }) => cible).map(({ index }) => index);
+    expect(chasseReussie(chasse, cibles)).toBe(true);
+    expect(chasseReussie(chasse, [...cibles, 1])).toBe(false);
+    expect(chasseReussie(chasse, [])).toBe(false);
+  });
+
+  it("n'inclut pas un mot où le son demandé n'apparaît qu'en lettre muette", () => {
+    const graphèmesConnus = Object.keys(contenu.graphemes);
+    expect(chassesAuSon(graphèmesConnus, "t").some(({ mot }) => mot === "chocolat")).toBe(
+      false,
+    );
+  });
+
+  it("compte les chasses réussies pour l'étoile 2 des graphèmes sans syllabes", () => {
+    let etats = {};
+    for (let index = 0; index < 3; index += 1) {
+      etats = marquerChasseReussie(etats);
+    }
+    expect(etoilesGraphème("s_z", etats)[2]).toBe(true);
+  });
+
+  it("prépare toutes les paires pièges du contenu et valide le mot lu", () => {
+    const paires = pairesPieges();
+    expect(paires).toHaveLength(15);
+    expect(paires).toContainEqual({ son: "ou", mots: ["mot", "mou"] });
+    expect(choixPairePiegeReussi(paires[0], "mot", "mot")).toBe(true);
+    expect(choixPairePiegeReussi(paires[0], "mot", "mou")).toBe(false);
+  });
+
+  it("ne propose aucune paire au départ et n'ouvre qu'une paire dont les deux mots sont lisibles", () => {
+    expect(pairesPiegesLisibles(acquisDepart())).toEqual([]);
+
+    const appris = [...acquisDepart(), "m", "o", "t", "ou"];
+    const lisibles = pairesPiegesLisibles(appris);
+
+    expect(lisibles).toContainEqual({ son: "ou", mots: ["mot", "mou"] });
+    expect(
+      lisibles.every(({ mots }) =>
+        mots.every((mot) => motLisible(mot, appris, "")),
+      ),
+    ).toBe(true);
   });
 });
 
