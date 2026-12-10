@@ -218,7 +218,7 @@ button,
 }
 
 .tuile.phare .personnage-emoji {
-  font-size: 28px;
+  font-size: 32px;
 }
 
 .tuile-finie {
@@ -396,7 +396,7 @@ button,
   position: absolute;
   top: 0;
   right: 0;
-  font-size: clamp(28px, 5vw, 38px);
+  font-size: clamp(32px, 5vw, 42px);
   line-height: 1;
 }
 
@@ -406,7 +406,7 @@ button,
 }
 
 .personnage-petit .personnage-emoji {
-  font-size: 26px;
+  font-size: 30px;
 }
 
 .perso-nom {
@@ -649,6 +649,7 @@ canvas {
 
 .chasse-mot .mot-graphème {
   display: inline-flex;
+  gap: 4px;
 }
 
 .chasse-mot .lettre-chasse {
