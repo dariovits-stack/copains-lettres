@@ -37,10 +37,14 @@ import Personnage from "./ecrans/Personnage";
 import {
   chargerEtat,
   etatInitial,
+  exporterEtatJson,
+  importerEtatJson,
+  importerSauvegardeV2,
   sauvegarderEtat,
   type DonneesApplication,
   type StatistiquesGraphème,
 } from "./ecrans/stockage";
+import { Capacitor } from "@capacitor/core";
 
 type Ecran =
   | "accueil"
@@ -284,6 +288,13 @@ export default function App() {
   const [ongletLibre, setOngletLibre] = useState<"syllabes" | "mots">("syllabes");
   const [personnageAlbum, setPersonnageAlbum] = useState<GraphemeId | null>(null);
   const [dessinAlbum, setDessinAlbum] = useState(false);
+  const [confirmationImport, setConfirmationImport] = useState<DonneesApplication | null>(null);
+  const [messageSauvegarde, setMessageSauvegarde] = useState<string | null>(null);
+  const [progressionAppui, setProgressionAppui] = useState(0);
+  const inputSauvegardeRef: RefObject<HTMLInputElement | null> = useRef(null);
+  const timerAppuiParent = useRef<number | null>(null);
+  const timerConfirmation = useRef<number | null>(null);
+  const intervalConfirmation = useRef<number | null>(null);
   const canvasRef: RefObject<HTMLCanvasElement | null> = useRef(null);
 
   const signalerErreurDessin = useCallback((message: string) => {
@@ -296,7 +307,11 @@ export default function App() {
       .then((sauvegarde) => {
         if (!actif) return;
         if (sauvegarde) {
-          setDonnees({ ...etatInitial(), ...sauvegarde });
+          setDonnees({
+            ...etatInitial(),
+            ...sauvegarde,
+            depuis: sauvegarde.depuis ?? aujourdHui(),
+          });
         }
         setStockagePret(true);
       })
@@ -669,6 +684,126 @@ export default function App() {
     setEcran("accueil");
   }
 
+  async function exporterSauvegarde() {
+    const texte = exporterEtatJson(donnees);
+    try {
+      if (Capacitor.isNativePlatform()) {
+        const { Filesystem, Directory, Encoding } = await import("@capacitor/filesystem");
+        const { Share } = await import("@capacitor/share");
+        const fichier = await Filesystem.writeFile({
+          path: `copains-des-lettres-${aujourdHui()}.json`,
+          data: texte,
+          directory: Directory.Cache,
+          encoding: Encoding.UTF8,
+        });
+        await Share.share({
+          title: "Sauvegarde Copains des lettres",
+          text: "Sauvegarde complète de la progression",
+          url: fichier.uri,
+        });
+      } else {
+        const blob = new Blob([texte], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const lien = document.createElement("a");
+        lien.href = url;
+        lien.download = `copains-des-lettres-${aujourdHui()}.json`;
+        lien.click();
+        URL.revokeObjectURL(url);
+      }
+      setMessageSauvegarde("La sauvegarde a été exportée.");
+      setErreurStockage(null);
+    } catch (erreur: unknown) {
+      setErreurStockage(`La sauvegarde n’a pas pu être exportée : ${messageErreur(erreur)}`);
+    }
+  }
+
+  async function lireFichierSauvegarde(fichier: File) {
+    try {
+      const texte = await fichier.text();
+      const candidate = importerEtatJson(texte);
+      setMessageSauvegarde(null);
+      setConfirmationImport(candidate);
+    } catch (erreur: unknown) {
+      setMessageSauvegarde(messageErreur(erreur));
+    }
+  }
+
+  function importerSauvegardeAncienne() {
+    try {
+      const texte = window.localStorage.getItem("copains-lettres-v2");
+      if (!texte) {
+        setMessageSauvegarde("Aucune sauvegarde de l’ancienne application n’a été trouvée.");
+        return;
+      }
+      let ancienne: unknown;
+      try {
+        ancienne = JSON.parse(texte);
+      } catch {
+        setMessageSauvegarde("La sauvegarde ancienne n’est pas un fichier JSON valide.");
+        return;
+      }
+      const candidate = importerSauvegardeV2(ancienne);
+      setMessageSauvegarde(null);
+      setConfirmationImport(candidate);
+    } catch (erreur: unknown) {
+      setMessageSauvegarde(messageErreur(erreur));
+    }
+  }
+
+  function confirmerImport() {
+    if (!confirmationImport) return;
+    setDonnees(confirmationImport);
+    setConfirmationImport(null);
+    setMessageSauvegarde("La sauvegarde a été importée.");
+    setSeance(null);
+    setRevision(null);
+  }
+
+  function commencerAppuiConfirmation() {
+    if (intervalConfirmation.current !== null) return;
+    const debut = Date.now();
+    setProgressionAppui(0);
+    intervalConfirmation.current = window.setInterval(() => {
+      const progression = Math.min(100, ((Date.now() - debut) / 2000) * 100);
+      setProgressionAppui(progression);
+    }, 25);
+    timerConfirmation.current = window.setTimeout(() => {
+      if (intervalConfirmation.current !== null) {
+        window.clearInterval(intervalConfirmation.current);
+        intervalConfirmation.current = null;
+      }
+      setProgressionAppui(100);
+      confirmerImport();
+    }, 2000);
+  }
+
+  function finirAppuiConfirmation() {
+    if (timerConfirmation.current !== null) {
+      window.clearTimeout(timerConfirmation.current);
+      timerConfirmation.current = null;
+    }
+    if (intervalConfirmation.current !== null) {
+      window.clearInterval(intervalConfirmation.current);
+      intervalConfirmation.current = null;
+    }
+    setProgressionAppui(0);
+  }
+
+  function commencerAppuiParent() {
+    if (timerAppuiParent.current !== null) return;
+    timerAppuiParent.current = window.setTimeout(() => {
+      timerAppuiParent.current = null;
+      setEcran("parent");
+    }, 2000);
+  }
+
+  function finirAppuiParent() {
+    if (timerAppuiParent.current !== null) {
+      window.clearTimeout(timerAppuiParent.current);
+      timerAppuiParent.current = null;
+    }
+  }
+
   const graphemeCourant = donnees.courant;
   const dataCourante = graphemeCourant
     ? contenu.graphemes[graphemeCourant]
@@ -703,9 +838,26 @@ export default function App() {
 
   return (
     <main className="app">
+      <input
+        ref={inputSauvegardeRef}
+        className="sr-only"
+        type="file"
+        accept="application/json,.json"
+        aria-label="Choisir un fichier de sauvegarde"
+        onChange={(event) => {
+          const fichier = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (fichier) void lireFichierSauvegarde(fichier);
+        }}
+      />
       {erreurStockage ? (
         <p className="erreur-stockage" role="alert">
           {erreurStockage}
+        </p>
+      ) : null}
+      {messageSauvegarde ? (
+        <p className="message-sauvegarde" role="status">
+          {messageSauvegarde}
         </p>
       ) : null}
 
@@ -773,7 +925,15 @@ export default function App() {
               <span>Les personnages appris, leurs histoires et ses dessins.</span>
             </button>
           </nav>
-          <button className="lien-parent" onClick={() => setEcran("parent")}>
+          <button
+            className="lien-parent"
+            aria-label="Suivi pour le parent"
+            onPointerDown={commencerAppuiParent}
+            onPointerUp={finirAppuiParent}
+            onPointerCancel={finirAppuiParent}
+            onPointerLeave={finirAppuiParent}
+            onContextMenu={(event) => event.preventDefault()}
+          >
             Suivi pour le parent
           </button>
         </section>
@@ -1453,6 +1613,20 @@ export default function App() {
                   Le bouton de validation est mis en avant quand les étoiles 1 et 2
                   sont acquises.
                 </p>
+                <div className="actions-sauvegarde" aria-label="Sauvegarde">
+                  <button className="mini" onClick={() => void exporterSauvegarde()}>
+                    Exporter la sauvegarde
+                  </button>
+                  <button
+                    className="mini"
+                    onClick={() => inputSauvegardeRef.current?.click()}
+                  >
+                    Importer une sauvegarde
+                  </button>
+                  <button className="mini" onClick={importerSauvegardeAncienne}>
+                    Importer la sauvegarde de la v2
+                  </button>
+                </div>
                 {[...graphèmesConnus]
                   .sort(
                     (a, b) =>
@@ -1481,6 +1655,42 @@ export default function App() {
               </div>
             </section>
           ) : null}
+      {confirmationImport ? (
+        <div className="fenetre-confirmation" role="dialog" aria-modal="true" aria-labelledby="titre-confirmation">
+          <div className="confirmation">
+            <h3 id="titre-confirmation">Remplacer la progression ?</h3>
+            <p>
+              Cette sauvegarde remplacera les lettres, les étoiles, les scores
+              et les dessins déjà enregistrés.
+            </p>
+            <div className="boutons deux">
+              <button
+                className="btn rouge"
+                onPointerDown={commencerAppuiConfirmation}
+                onPointerUp={finirAppuiConfirmation}
+                onPointerCancel={finirAppuiConfirmation}
+                onPointerLeave={finirAppuiConfirmation}
+                onContextMenu={(event) => event.preventDefault()}
+              >
+                Remplacer
+                <small>{progressionAppui > 0 ? `Maintenir ${Math.round(progressionAppui)} %` : "Maintenir 2 secondes"}</small>
+                <span className="progression-confirmation" aria-hidden="true">
+                  <i style={{ width: `${progressionAppui}%` }} />
+                </span>
+              </button>
+              <button
+                className="btn clair"
+                onClick={() => {
+                  finirAppuiConfirmation();
+                  setConfirmationImport(null);
+                }}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
         </>
       )}
     </main>

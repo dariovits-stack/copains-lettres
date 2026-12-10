@@ -1,0 +1,18 @@
+{
+  "stats": {
+    "a": { "score": 3, "ok": 4, "ind": 1, "ko": 0 },
+    "m": { "score": 4, "ok": 6, "ind": 2, "ko": 1 },
+    "ou": { "score": 3, "ok": 5, "ind": 1, "ko": 2 }
+  },
+  "connues": ["a", "m", "ou"],
+  "courante": "p",
+  "depuis": "2026-12-10",
+  "dessins": {
+    "a": "data:image/jpeg;base64,QUJDREVGR0g=",
+    "m": "data:image/jpeg;base64,TUlOVEVNU0hBUkU="
+  },
+  "jours": {
+    "a": ["2026-12-09", "2026-12-10"],
+    "m": ["2026-12-08"]
+  }
+}
