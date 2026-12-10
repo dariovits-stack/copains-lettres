@@ -37,5 +37,8 @@ describe("séance du jour", () => {
     expect(passages).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /terminer la séance/i }));
     expect(screen.getByText("Ta séance est terminée. Bravo !")).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: /elle connaît/i }),
+    ).toBeNull();
   });
 });

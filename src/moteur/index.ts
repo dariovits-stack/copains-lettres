@@ -109,6 +109,28 @@ export interface EtatGraphheme {
   valideParParent?: boolean;
 }
 
+export interface Progression {
+  mondes: MondeOuvert[];
+  niveaux: NiveauOuvert[];
+  graphèmesOuverts: GraphemeId[];
+  mondesOuverts: Record<number, boolean>;
+  niveauxOuverts: Record<GraphemeId, boolean>;
+}
+
+export type ResultatValidationParent =
+  | {
+      ok: true;
+      appris: GraphemeId[];
+      graphèmes: Record<GraphemeId, EtatGraphheme>;
+      mondesOuverts: Record<number, boolean>;
+      niveauxOuverts: Record<GraphemeId, boolean>;
+      lettreDuJour: GraphemeId;
+    }
+  | {
+      ok: false;
+      raison: "niveau-ferme" | "deja-appris" | "sans-lettre-du-jour";
+    };
+
 export interface EtatMoteur {
   appris?: GraphemeId[];
   duJour?: GraphemeId;
@@ -573,34 +595,149 @@ export function ouvertureNiveaux(
   listeNiveaux: readonly GraphemeId[],
   etats: Record<GraphemeId, EtatGraphheme>,
   validationParent: Record<GraphemeId, boolean> = {},
+  niveauxDejaOuverts: Record<GraphemeId, boolean> = {},
+  mondeOuvert = true,
 ): NiveauOuvert[] {
+  let niveauPrecedentOuvert = mondeOuvert;
   return listeNiveaux.map((grapheme, index) => {
-    if (index === 0) return { grapheme, ouvert: true };
-    const precedent = listeNiveaux[index - 1];
-    return {
-      grapheme,
-      ouvert: ouvertureNiveau(
-        etats[precedent],
-        validationParent[precedent] === true,
-      ),
-    };
+    const ouvert =
+      niveauxDejaOuverts[grapheme] === true ||
+      (niveauPrecedentOuvert &&
+        (index === 0 ||
+          ouvertureNiveau(
+            etats[listeNiveaux[index - 1]],
+            validationParent[listeNiveaux[index - 1]] === true,
+          )));
+    niveauPrecedentOuvert = ouvert;
+    return { grapheme, ouvert };
   });
+}
+
+export function calculerProgression(
+  mondes: readonly Monde[],
+  etats: Record<GraphemeId, EtatGraphheme>,
+  validationParent: Record<GraphemeId, boolean> = {},
+  niveauxDejaOuverts: Record<GraphemeId, boolean> = {},
+  mondesDejaOuverts: Record<number, boolean> = {},
+): Progression {
+  const mondesCalculés = ouvertureMondes(mondes, etats, mondesDejaOuverts);
+  const niveaux: NiveauOuvert[] = [];
+  for (const [index, monde] of mondes.entries()) {
+    niveaux.push(
+      ...ouvertureNiveaux(
+        monde.graphemes ?? monde.graphèmes ?? [],
+        etats,
+        validationParent,
+        niveauxDejaOuverts,
+        mondesCalculés[index]?.ouvert === true,
+      ),
+    );
+  }
+  const niveauxOuverts = Object.fromEntries(
+    niveaux.map(({ grapheme, ouvert }) => [
+      grapheme,
+      ouvert || niveauxDejaOuverts[grapheme] === true,
+    ]),
+  );
+  const mondesOuverts = Object.fromEntries(
+    mondesCalculés.map(({ mondeId, ouvert }) => [
+      mondeId,
+      ouvert || mondesDejaOuverts[mondeId] === true,
+    ]),
+  );
+  const niveauxMisAJour = niveaux.map((niveau) => ({
+    ...niveau,
+    ouvert: niveauxOuverts[niveau.grapheme] === true,
+  }));
+  return {
+    mondes: mondesCalculés,
+    niveaux: niveauxMisAJour,
+    graphèmesOuverts: niveauxMisAJour
+      .filter(({ ouvert }) => ouvert)
+      .map(({ grapheme }) => grapheme),
+    mondesOuverts,
+    niveauxOuverts,
+  };
 }
 
 export function graphèmesOuverts(
   etats: Record<GraphemeId, EtatGraphheme>,
   validationParent: Record<GraphemeId, boolean> = {},
+  niveauxDejaOuverts: Record<GraphemeId, boolean> = {},
+  mondesDejaOuverts: Record<number, boolean> = {},
 ): GraphemeId[] {
-  const mondesOuverts = ouvertureMondes(contenu.mondes, etats);
-  return contenu.mondes.flatMap((monde, index) => {
-    if (!mondesOuverts[index]?.ouvert) return [];
-    const niveaux = ouvertureNiveaux(
-      monde.graphemes ?? monde.graphèmes ?? [],
-      etats,
-      validationParent,
-    );
-    return niveaux.filter((niveau) => niveau.ouvert).map((niveau) => niveau.grapheme);
-  });
+  return calculerProgression(
+    contenu.mondes,
+    etats,
+    validationParent,
+    niveauxDejaOuverts,
+    mondesDejaOuverts,
+  ).graphèmesOuverts;
+}
+
+export function validerGraphèmeParParent(
+  grapheme: GraphemeId,
+  appris: readonly GraphemeId[],
+  etats: Record<GraphemeId, EtatGraphheme>,
+  niveauxDejaOuverts: Record<GraphemeId, boolean> = {},
+  mondesDejaOuverts: Record<number, boolean> = {},
+): ResultatValidationParent {
+  if (appris.includes(grapheme)) {
+    return { ok: false, raison: "deja-appris" };
+  }
+
+  const progressionAvant = calculerProgression(
+    contenu.mondes,
+    etats,
+    Object.fromEntries(
+      Object.entries(etats).map(([id, etat]) => [
+        id,
+        etat.valideParParent === true,
+      ]),
+    ),
+    niveauxDejaOuverts,
+    mondesDejaOuverts,
+  );
+  if (!progressionAvant.graphèmesOuverts.includes(grapheme)) {
+    return { ok: false, raison: "niveau-ferme" };
+  }
+
+  const graphèmes = {
+    ...etats,
+    [grapheme]: {
+      ...etats[grapheme],
+      valideParParent: true,
+    },
+  };
+  const apprentissagesSuivants = [...appris, grapheme];
+  const validations = Object.fromEntries(
+    Object.entries(graphèmes).map(([id, etat]) => [
+      id,
+      etat.valideParParent === true,
+    ]),
+  );
+  const progressionSuivante = calculerProgression(
+    contenu.mondes,
+    graphèmes,
+    validations,
+    niveauxDejaOuverts,
+    mondesDejaOuverts,
+  );
+  const suivante = lettreDuJour(
+    apprentissagesSuivants,
+    progressionSuivante.graphèmesOuverts,
+  );
+  if (!suivante) {
+    return { ok: false, raison: "sans-lettre-du-jour" };
+  }
+  return {
+    ok: true,
+    appris: apprentissagesSuivants,
+    graphèmes,
+    mondesOuverts: progressionSuivante.mondesOuverts,
+    niveauxOuverts: progressionSuivante.niveauxOuverts,
+    lettreDuJour: suivante,
+  };
 }
 
 export function ouvertureMonde(
@@ -625,6 +762,7 @@ export function ouvertureMonde(
 export function ouvertureMondes(
   mondes: readonly Monde[],
   graphèmeEtats: Record<GraphemeId, EtatGraphheme>,
+  mondesDejaOuverts: Record<number, boolean> = {},
 ): MondeOuvert[] {
   const resultats: MondeOuvert[] = [];
   let precedentDisponible = true;
@@ -638,6 +776,7 @@ export function ouvertureMondes(
     const possibles = liste.length * 3;
     const ouvert: boolean =
       monde.id === 1 ||
+      mondesDejaOuverts[monde.id] === true ||
       (precedentDisponible &&
         resultats[resultats.length - 1].etoiles /
           resultats[resultats.length - 1].possibles >=

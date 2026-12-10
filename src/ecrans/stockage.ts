@@ -1,6 +1,8 @@
 import {
   acquisDepart,
   acquérirGraphèmes,
+  calculerProgression,
+  contenu,
   lettreDuJourDepart,
   type EtatGraphheme,
   type GraphemeId,
@@ -17,6 +19,8 @@ export interface DonneesApplication {
   courant: GraphemeId | null;
   graphèmes: Record<GraphemeId, StatistiquesGraphème>;
   dessins: Record<GraphemeId, string>;
+  mondesOuverts: Record<number, boolean>;
+  niveauxOuverts: Record<GraphemeId, boolean>;
 }
 
 const nomBase = "copains-des-lettres";
@@ -38,7 +42,15 @@ export function etatInitial(): DonneesApplication {
     indice: 0,
     pasTrouve: 0,
   };
-  return { appris, courant, graphèmes, dessins: {} };
+  const progression = calculerProgression(contenu.mondes, graphèmes);
+  return {
+    appris,
+    courant,
+    graphèmes,
+    dessins: {},
+    mondesOuverts: progression.mondesOuverts,
+    niveauxOuverts: progression.niveauxOuverts,
+  };
 }
 
 function ouvrirBase(): Promise<IDBDatabase> {
